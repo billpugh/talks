@@ -1,0 +1,1649 @@
+<title>The CS Curriculum in the Age of Coding Agents</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root {
+  --ground: #F6F7F4; --paper: #FFFFFF; --ink: #1E2A33; --muted: #5F6C75; --rule: #D6DCD6;
+  --accent: #0E6B6B; --accent-ink: #FFFFFF; --accent-soft: #E2F0EE; --frame: #C9D1CC;
+  --stage: #0B0E10; --stage-ink: #E8ECEA; --stage-muted: #9AA6AD; --stage-rule: #2A3238; --stage-panel: #151B1F;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #141A1E; --paper: #1B2227; --ink: #E4E9E6; --muted: #9AA6AD; --rule: #2B343A;
+    --accent: #5FC1BC; --accent-ink: #0B1518; --accent-soft: #163A3A; --frame: #3A454C;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #141A1E; --paper: #1B2227; --ink: #E4E9E6; --muted: #9AA6AD; --rule: #2B343A;
+  --accent: #5FC1BC; --accent-ink: #0B1518; --accent-soft: #163A3A; --frame: #3A454C;
+}
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { background: var(--ground); color: var(--ink); font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 16px; line-height: 1.5; padding-inline: 16px; padding-block: 0 4rem; }
+body.playing { overflow: hidden; }
+.wrap { max-width: 1080px; margin: 0 auto; }
+.masthead { padding-block: 2.5rem 1.5rem; border-bottom: 1px solid var(--rule); margin-bottom: 1.5rem; }
+.eyebrow { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin: 0 0 0.5rem; }
+h1 { font-size: clamp(1.6rem, 3.5vw, 2.4rem); line-height: 1.15; margin: 0 0 0.75rem; text-wrap: balance; font-weight: 600; }
+.lede { max-width: 65ch; color: var(--muted); margin: 0 0 1rem; }
+.howto { max-width: 65ch; background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0; margin: 1rem 0 0; }
+.howto p { margin: 0.25rem 0; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: center; margin: 1.25rem 0 0; font-size: 0.95rem; }
+.toolbar button, .play-here { font: inherit; font-size: 0.9rem; padding: 0.4rem 0.8rem; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); border-radius: 6px; cursor: pointer; }
+.toolbar button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; padding: 0.5rem 1.1rem; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.toolbar a { color: var(--accent); }
+.hint { color: var(--muted); font-size: 0.85rem; margin: 0.6rem 0 0; }
+.slide { margin: 0 0 2.25rem; scroll-margin-top: 1rem; }
+.slide-head { display: flex; align-items: baseline; gap: 0.75rem; margin: 0 0 0.5rem; }
+.num { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 500; color: var(--accent); font-variant-numeric: tabular-nums; min-width: 2ch; }
+.slide-title { font-size: 1.05rem; font-weight: 600; margin: 0; flex: 1; }
+.play-here { font-size: 0.8rem; padding: 0.2rem 0.6rem; color: var(--muted); }
+.frame { border: 1px solid var(--frame); border-radius: 4px; overflow: hidden; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+svg[data-marpit-svg] { display: block; width: 100%; height: auto; }
+.notes { margin-top: 0.5rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); }
+.notes summary { cursor: pointer; padding: 0.5rem 0.9rem; font-size: 0.9rem; color: var(--muted); }
+.notes[open] summary { border-bottom: 1px solid var(--rule); color: var(--ink); }
+.notes-body { padding: 0.75rem 1rem 0.25rem; font-size: 0.92rem; max-width: 80ch; }
+.notes-body p { margin: 0 0 0.75rem; }
+.refs-list { padding: 0.75rem 1rem 0.5rem 2.2rem; margin: 0; font-size: 0.9rem; max-width: 90ch; }
+.refs-list li { margin: 0 0 0.5rem; }
+.refs-list a { color: var(--accent); }
+.allrefs .refs-list { max-width: none; }
+.muted { color: var(--muted); }
+.divider { margin: 3rem 0 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+.divider h2 { font-size: 1.3rem; margin: 0 0 0.25rem; }
+.divider p { color: var(--muted); margin: 0; max-width: 65ch; }
+
+/* play mode: one deliberate dark stage in both themes, like a projector */
+.player { position: fixed; inset: 0; z-index: 50; background: var(--stage); color: var(--stage-ink); display: flex; flex-direction: column; }
+.player-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 8px; position: relative; }
+.player-slide { width: min(100%, calc((100vh - 64px - var(--notes-h, 0px)) * 16 / 9)); max-width: 100%; background: #fff; box-shadow: 0 4px 24px rgba(0,0,0,0.5); }
+.tap { position: absolute; top: 0; bottom: 0; width: 22%; background: transparent; border: 0; cursor: pointer; }
+.tap.prev { left: 0; } .tap.next { right: 0; }
+.tap:focus-visible { outline: 2px solid #5FC1BC; outline-offset: -4px; }
+.player-notes { max-height: 30vh; overflow-y: auto; background: var(--stage-panel); border-top: 1px solid var(--stage-rule); padding: 0.75rem 1rem; font-size: 0.95rem; line-height: 1.45; }
+.player-notes p { margin: 0 0 0.6rem; max-width: 100ch; }
+.player-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--stage-panel); border-top: 1px solid var(--stage-rule); font-size: 0.9rem; }
+.player-bar button { font: inherit; font-size: 0.9rem; color: var(--stage-ink); background: transparent; border: 1px solid var(--stage-rule); border-radius: 6px; padding: 0.35rem 0.75rem; cursor: pointer; }
+.player-bar button:focus-visible { outline: 2px solid #5FC1BC; outline-offset: 2px; }
+.player-bar button[aria-pressed="true"] { background: #163A3A; border-color: #5FC1BC; }
+.player-count { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; color: var(--stage-muted); min-width: 9ch; }
+.player-title { flex: 1; min-width: 8ch; color: var(--stage-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-keys { color: var(--stage-muted); font-size: 0.8rem; }
+@media (max-width: 640px) { .player-keys, .player-title { display: none; } .play-here { display: none; } }
+</style>
+<style>svg > foreignObject > section{width:1280px;height:720px;box-sizing:border-box;overflow:hidden;position:relative;scroll-snap-align:center center;-webkit-text-size-adjust:100%;text-size-adjust:100%}svg > foreignObject > section::after{bottom:0;content:attr(data-marpit-pagination);padding:inherit;pointer-events:none;position:absolute;right:0}svg > foreignObject > section:not([data-marpit-pagination])::after{display:none}svg > foreignObject > section :is(h1, marp-h1){font-size:2em;margin-block:0.67em}svg > foreignObject > section video::-webkit-media-controls{will-change:transform}@page {size:1280px 720px;margin:0}@media print{html, body{background-color:#fff;margin:0;page-break-inside:avoid;break-inside:avoid-page}svg > foreignObject > section{page-break-before:always;break-before:page}svg > foreignObject > section, svg > foreignObject > section *{-webkit-print-color-adjust:exact!important;animation-delay:0s!important;animation-duration:0s!important;color-adjust:exact!important;print-color-adjust:exact!important;transition:none!important}svg[data-marpit-svg]{display:block;height:100vh;width:100vw}}svg > foreignObject > :where(section){container-type:size}svg > foreignObject > section img[data-marp-twemoji]{background:transparent;height:1em;margin:0 .05em 0 .1em;vertical-align:-.1em;width:1em}svg > foreignObject > section{--fgColor-danger:light-dark(#d1242f, #f85149);--bgColor-attention-muted:light-dark(#fff8c5, #bb800926);--bgColor-muted:light-dark(#f6f8fa, #151b23);--bgColor-neutral-muted:light-dark(#818b981f, #656c7633);--borderColor-accent-emphasis:light-dark(#0969da, #1f6feb);--borderColor-attention-emphasis:light-dark(#9a6700, #9e6a03);--borderColor-danger-emphasis:light-dark(#cf222e, #da3633);--borderColor-default:light-dark(#d1d9e0, #3d444d);--borderColor-done-emphasis:light-dark(#8250df, #8957e5);--borderColor-success-emphasis:light-dark(#1a7f37, #238636);--color-prettylights-syntax-brackethighlighter-angle:light-dark(#59636e, #9198a1);--color-prettylights-syntax-brackethighlighter-unmatched:light-dark(#82071e, #f85149);--color-prettylights-syntax-carriage-return-bg:light-dark(#cf222e, #b62324);--color-prettylights-syntax-carriage-return-text:light-dark(#f6f8fa, #f0f6fc);--color-prettylights-syntax-comment:light-dark(#59636e, #9198a1);--color-prettylights-syntax-constant:light-dark(#0550ae, #79c0ff);--color-prettylights-syntax-constant-other-reference-link:light-dark(#0a3069, #a5d6ff);--color-prettylights-syntax-entity:light-dark(#6639ba, #d2a8ff);--color-prettylights-syntax-entity-tag:light-dark(#0550ae, #7ee787);--color-prettylights-syntax-invalid-illegal-text:light-dark(var(--fgColor-danger), var(--fgColor-danger));--color-prettylights-syntax-keyword:light-dark(#cf222e, #ff7b72);--color-prettylights-syntax-markup-changed-bg:light-dark(#ffd8b5, #5a1e02);--color-prettylights-syntax-markup-changed-text:light-dark(#953800, #ffdfb6);--color-prettylights-syntax-markup-deleted-bg:light-dark(#ffebe9, #67060c);--color-prettylights-syntax-markup-deleted-text:light-dark(#82071e, #ffdcd7);--color-prettylights-syntax-markup-heading:light-dark(#0550ae, #1f6feb);--color-prettylights-syntax-markup-ignored-bg:light-dark(#0550ae, #1158c7);--color-prettylights-syntax-markup-ignored-text:light-dark(#d1d9e0, #f0f6fc);--color-prettylights-syntax-markup-inserted-bg:light-dark(#dafbe1, #033a16);--color-prettylights-syntax-markup-inserted-text:light-dark(#116329, #aff5b4);--color-prettylights-syntax-markup-list:light-dark(#3b2300, #f2cc60);--color-prettylights-syntax-meta-diff-range:light-dark(#8250df, #d2a8ff);--color-prettylights-syntax-string:light-dark(#0a3069, #a5d6ff);--color-prettylights-syntax-string-regexp:light-dark(#116329, #7ee787);--color-prettylights-syntax-sublimelinter-gutter-mark:light-dark(#818b98, #3d444d);--color-prettylights-syntax-variable:light-dark(#953800, #ffa657);--fgColor-accent:light-dark(#0969da, #4493f8);--fgColor-attention:light-dark(#9a6700, #d29922);--fgColor-done:light-dark(#8250df, #ab7df8);--fgColor-muted:light-dark(#59636e, #9198a1);--fgColor-success:light-dark(#1a7f37, #3fb950);--bgColor-default:light-dark(#fff, #0d1117);--borderColor-muted:light-dark(#d1d9e0b3, #3d444db3);--color-prettylights-syntax-invalid-illegal-bg:light-dark(var(--bgColor-danger-muted), var(--bgColor-danger-muted));--color-prettylights-syntax-markup-bold:light-dark(#1f2328, #f0f6fc);--color-prettylights-syntax-markup-italic:light-dark(#1f2328, #f0f6fc);--color-prettylights-syntax-storage-modifier-import:light-dark(#1f2328, #f0f6fc);--fgColor-default:light-dark(#1f2328, #f0f6fc);--focus-outlineColor:light-dark(var(--borderColor-accent-emphasis), var(--borderColor-accent-emphasis));--borderColor-neutral-muted:light-dark(var(--borderColor-muted), var(--borderColor-muted));--base-size-16:calc(var(--marpit-root-font-size, 1rem) * 1);--base-size-24:calc(var(--marpit-root-font-size, 1rem) * 1.5);--base-size-4:calc(var(--marpit-root-font-size, 1rem) * 0.25);--base-size-40:calc(var(--marpit-root-font-size, 1rem) * 2.5);--base-size-8:calc(var(--marpit-root-font-size, 1rem) * 0.5);--base-text-weight-medium:500;--base-text-weight-normal:400;--base-text-weight-semibold:600;--fontStack-monospace:ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace;--fontStack-sansSerif:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";}/*!
+ * Marp default theme.
+ *
+ * @theme default
+ * @author Yuki Hattori
+ *
+ * @auto-scaling true
+ * @size 16:9 1280px 720px
+ * @size 4:3 960px 720px
+ */svg > foreignObject > section [data-theme=light],svg > foreignObject > section{color-scheme:light}svg > foreignObject > section [data-theme=dark],svg > foreignObject > section:where(.invert){color-scheme:dark}svg > foreignObject > section{-ms-text-size-adjust:100%;-webkit-text-size-adjust:100%;background-color:var(--bgColor-default);color:var(--fgColor-default);font-family:var(--fontStack-sansSerif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji");font-size:16px;font-weight:var(--base-text-weight-normal, 400);line-height:1.5;margin:0;word-wrap:break-word}svg > foreignObject > section{--marpit-root-font-size:16px}svg > foreignObject > section a{text-decoration:underline;text-underline-offset:calc(var(--marpit-root-font-size, 1rem) * .2)}svg > foreignObject > section :is(h1, marp-h1):hover .anchor .octicon-link:before,svg > foreignObject > section :is(h2, marp-h2):hover .anchor .octicon-link:before,svg > foreignObject > section :is(h3, marp-h3):hover .anchor .octicon-link:before,svg > foreignObject > section :is(h4, marp-h4):hover .anchor .octicon-link:before,svg > foreignObject > section :is(h5, marp-h5):hover .anchor .octicon-link:before,svg > foreignObject > section :is(h6, marp-h6):hover .anchor .octicon-link:before{background-color:currentColor;content:" ";display:inline-block;height:16px;-webkit-mask-image:url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7.775 3.275a.75.75 0 0 0 1.06 1.06l1.25-1.25a2 2 0 1 1 2.83 2.83l-2.5 2.5a2 2 0 0 1-2.83 0 .75.75 0 0 0-1.06 1.06 3.5 3.5 0 0 0 4.95 0l2.5-2.5a3.5 3.5 0 0 0-4.95-4.95zm-4.69 9.64a2 2 0 0 1 0-2.83l2.5-2.5a2 2 0 0 1 2.83 0 .75.75 0 0 0 1.06-1.06 3.5 3.5 0 0 0-4.95 0l-2.5 2.5a3.5 3.5 0 0 0 4.95 4.95l1.25-1.25a.75.75 0 0 0-1.06-1.06l-1.25 1.25a2 2 0 0 1-2.83 0"/></svg>');mask-image:url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7.775 3.275a.75.75 0 0 0 1.06 1.06l1.25-1.25a2 2 0 1 1 2.83 2.83l-2.5 2.5a2 2 0 0 1-2.83 0 .75.75 0 0 0-1.06 1.06 3.5 3.5 0 0 0 4.95 0l2.5-2.5a3.5 3.5 0 0 0-4.95-4.95zm-4.69 9.64a2 2 0 0 1 0-2.83l2.5-2.5a2 2 0 0 1 2.83 0 .75.75 0 0 0 1.06-1.06 3.5 3.5 0 0 0-4.95 0l-2.5 2.5a3.5 3.5 0 0 0 4.95 4.95l1.25-1.25a.75.75 0 0 0-1.06-1.06l-1.25 1.25a2 2 0 0 1-2.83 0"/></svg>');width:16px}svg > foreignObject > section details,svg > foreignObject > section figcaption,svg > foreignObject > section figure{display:block}svg > foreignObject > section summary{display:list-item}svg > foreignObject > section [hidden]{display:none!important}svg > foreignObject > section a{background-color:transparent;color:var(--fgColor-accent);text-decoration:none}svg > foreignObject > section abbr[title]{border-bottom:none;-webkit-text-decoration:underline dotted;text-decoration:underline dotted}svg > foreignObject > section b,svg > foreignObject > section strong{font-weight:var(--base-text-weight-semibold, 600)}svg > foreignObject > section dfn{font-style:italic}svg > foreignObject > section :is(h1, marp-h1){border-bottom:1px solid var(--borderColor-muted);font-size:2em;font-weight:var(--base-text-weight-semibold, 600);margin:.67em 0;padding-bottom:.3em}svg > foreignObject > section mark{background-color:var(--bgColor-attention-muted);color:var(--fgColor-default)}svg > foreignObject > section small{font-size:90%}svg > foreignObject > section sub,svg > foreignObject > section sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}svg > foreignObject > section sub{bottom:-.25em}svg > foreignObject > section sup{top:-.5em}svg > foreignObject > section img{border-style:none;box-sizing:content-box;max-width:100%}svg > foreignObject > section code,svg > foreignObject > section kbd,svg > foreignObject > section :is(pre, marp-pre),svg > foreignObject > section samp{font-family:monospace;font-size:1em}svg > foreignObject > section figure{margin:1em var(--base-size-40)}svg > foreignObject > section hr{background:transparent;background-color:var(--borderColor-default);border:0;box-sizing:content-box;height:.25em;margin:var(--base-size-24) 0;overflow:hidden;padding:0}svg > foreignObject > section input{font:inherit;font-family:inherit;font-size:inherit;line-height:inherit;margin:0;overflow:visible}svg > foreignObject > section [type=button],svg > foreignObject > section [type=reset],svg > foreignObject > section [type=submit]{-webkit-appearance:button;-moz-appearance:button;appearance:button}svg > foreignObject > section [type=checkbox],svg > foreignObject > section [type=radio]{box-sizing:border-box;padding:0}svg > foreignObject > section [type=number]::-webkit-inner-spin-button,svg > foreignObject > section [type=number]::-webkit-outer-spin-button{height:auto}svg > foreignObject > section [type=search]::-webkit-search-cancel-button,svg > foreignObject > section [type=search]::-webkit-search-decoration{-webkit-appearance:none;appearance:none}svg > foreignObject > section ::-webkit-input-placeholder{color:inherit;opacity:.54}svg > foreignObject > section ::-webkit-file-upload-button{-webkit-appearance:button;appearance:button;font:inherit}svg > foreignObject > section a:hover{text-decoration:underline}svg > foreignObject > section ::-moz-placeholder{color:var(--fgColor-muted);opacity:1}svg > foreignObject > section ::placeholder{color:var(--fgColor-muted);opacity:1}svg > foreignObject > section hr:after,svg > foreignObject > section hr:before{content:"";display:table}svg > foreignObject > section hr:after{clear:both}svg > foreignObject > section table{border-collapse:collapse;border-spacing:0;display:block;font-variant:tabular-nums;max-width:100%;overflow:auto;width:-moz-max-content;width:max-content}svg > foreignObject > section td,svg > foreignObject > section th{padding:0}svg > foreignObject > section details summary{cursor:pointer}svg > foreignObject > section [role=button]:focus,svg > foreignObject > section a:focus,svg > foreignObject > section input[type=checkbox]:focus,svg > foreignObject > section input[type=radio]:focus{box-shadow:none;outline:2px solid var(--focus-outlineColor);outline-offset:-2px}svg > foreignObject > section [role=button]:focus:not(:focus-visible),svg > foreignObject > section a:focus:not(:focus-visible),svg > foreignObject > section input[type=checkbox]:focus:not(:focus-visible),svg > foreignObject > section input[type=radio]:focus:not(:focus-visible){outline:1px solid transparent}svg > foreignObject > section [role=button]:focus-visible,svg > foreignObject > section a:focus-visible,svg > foreignObject > section input[type=checkbox]:focus-visible,svg > foreignObject > section input[type=radio]:focus-visible{box-shadow:none;outline:2px solid var(--focus-outlineColor);outline-offset:-2px}svg > foreignObject > section a:not([class]):focus,svg > foreignObject > section a:not([class]):focus-visible,svg > foreignObject > section input[type=checkbox]:focus,svg > foreignObject > section input[type=checkbox]:focus-visible,svg > foreignObject > section input[type=radio]:focus,svg > foreignObject > section input[type=radio]:focus-visible{outline-offset:0}svg > foreignObject > section kbd{background-color:var(--bgColor-muted);border-bottom-color:var(--borderColor-neutral-muted);border:1px solid var(--borderColor-neutral-muted);border-radius:6px;box-shadow:inset 0 -1px 0 var(--borderColor-neutral-muted);color:var(--fgColor-default);display:inline-block;font:11px var(--fontStack-monospace, ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace);line-height:10px;padding:var(--base-size-4);vertical-align:middle}svg > foreignObject > section :is(h1, marp-h1),svg > foreignObject > section :is(h2, marp-h2),svg > foreignObject > section :is(h3, marp-h3),svg > foreignObject > section :is(h4, marp-h4),svg > foreignObject > section :is(h5, marp-h5),svg > foreignObject > section :is(h6, marp-h6){font-weight:var(--base-text-weight-semibold, 600);line-height:1.25;margin-bottom:var(--base-size-16);margin-top:var(--base-size-24)}svg > foreignObject > section :is(h2, marp-h2){border-bottom:1px solid var(--borderColor-muted);font-size:1.5em;padding-bottom:.3em}svg > foreignObject > section :is(h2, marp-h2),svg > foreignObject > section :is(h3, marp-h3){font-weight:var(--base-text-weight-semibold, 600)}svg > foreignObject > section :is(h3, marp-h3){font-size:1.25em}svg > foreignObject > section :is(h4, marp-h4){font-size:1em}svg > foreignObject > section :is(h4, marp-h4),svg > foreignObject > section :is(h5, marp-h5){font-weight:var(--base-text-weight-semibold, 600)}svg > foreignObject > section :is(h5, marp-h5){font-size:.875em}svg > foreignObject > section :is(h6, marp-h6){color:var(--fgColor-muted);font-size:.85em;font-weight:var(--base-text-weight-semibold, 600)}svg > foreignObject > section p{margin-bottom:10px;margin-top:0}svg > foreignObject > section blockquote{border-left:.25em solid var(--borderColor-default);color:var(--fgColor-muted);margin:0;padding:0 1em}svg > foreignObject > section ol,svg > foreignObject > section ul{margin-bottom:0;margin-top:0;padding-left:2em}svg > foreignObject > section ol ol,svg > foreignObject > section ul ol{list-style-type:lower-roman}svg > foreignObject > section ol ol ol,svg > foreignObject > section ol ul ol,svg > foreignObject > section ul ol ol,svg > foreignObject > section ul ul ol{list-style-type:lower-alpha}svg > foreignObject > section dd{margin-left:0}svg > foreignObject > section code,svg > foreignObject > section :is(pre, marp-pre),svg > foreignObject > section samp,svg > foreignObject > section tt{font-family:var(--fontStack-monospace, ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace);font-size:12px}svg > foreignObject > section :is(pre, marp-pre){margin-bottom:0;margin-top:0;word-wrap:normal}svg > foreignObject > section .octicon{display:inline-block;fill:currentColor;overflow:visible!important;vertical-align:text-bottom}svg > foreignObject > section input::-webkit-inner-spin-button,svg > foreignObject > section input::-webkit-outer-spin-button{-webkit-appearance:none;appearance:none;margin:0}svg > foreignObject > section .mr-2{margin-right:var(--base-size-8, 8px)!important}svg > foreignObject > section:after,svg > foreignObject > section:before{display:table}svg > foreignObject > section:after{clear:both}svg > foreignObject > section>:first-child{margin-top:0!important}svg > foreignObject > section>:last-child{margin-bottom:0!important}svg > foreignObject > section a:not([href]){color:inherit;text-decoration:none}svg > foreignObject > section .absent{color:var(--fgColor-danger)}svg > foreignObject > section .anchor{float:left;line-height:1;margin-left:-20px;padding-right:var(--base-size-4)}svg > foreignObject > section .anchor:focus{outline:none}svg > foreignObject > section blockquote,svg > foreignObject > section details,svg > foreignObject > section dl,svg > foreignObject > section ol,svg > foreignObject > section p,svg > foreignObject > section :is(pre, marp-pre),svg > foreignObject > section table,svg > foreignObject > section ul{margin-bottom:var(--base-size-16);margin-top:0}svg > foreignObject > section blockquote>:first-child{margin-top:0}svg > foreignObject > section blockquote>:last-child{margin-bottom:0}svg > foreignObject > section :is(h1, marp-h1) .octicon-link,svg > foreignObject > section :is(h2, marp-h2) .octicon-link,svg > foreignObject > section :is(h3, marp-h3) .octicon-link,svg > foreignObject > section :is(h4, marp-h4) .octicon-link,svg > foreignObject > section :is(h5, marp-h5) .octicon-link,svg > foreignObject > section :is(h6, marp-h6) .octicon-link{color:var(--fgColor-default);vertical-align:middle;visibility:hidden}svg > foreignObject > section :is(h1, marp-h1):hover .anchor,svg > foreignObject > section :is(h2, marp-h2):hover .anchor,svg > foreignObject > section :is(h3, marp-h3):hover .anchor,svg > foreignObject > section :is(h4, marp-h4):hover .anchor,svg > foreignObject > section :is(h5, marp-h5):hover .anchor,svg > foreignObject > section :is(h6, marp-h6):hover .anchor{text-decoration:none}svg > foreignObject > section :is(h1, marp-h1):hover .anchor .octicon-link,svg > foreignObject > section :is(h2, marp-h2):hover .anchor .octicon-link,svg > foreignObject > section :is(h3, marp-h3):hover .anchor .octicon-link,svg > foreignObject > section :is(h4, marp-h4):hover .anchor .octicon-link,svg > foreignObject > section :is(h5, marp-h5):hover .anchor .octicon-link,svg > foreignObject > section :is(h6, marp-h6):hover .anchor .octicon-link{visibility:visible}svg > foreignObject > section :is(h1, marp-h1) code,svg > foreignObject > section :is(h1, marp-h1) tt,svg > foreignObject > section :is(h2, marp-h2) code,svg > foreignObject > section :is(h2, marp-h2) tt,svg > foreignObject > section :is(h3, marp-h3) code,svg > foreignObject > section :is(h3, marp-h3) tt,svg > foreignObject > section :is(h4, marp-h4) code,svg > foreignObject > section :is(h4, marp-h4) tt,svg > foreignObject > section :is(h5, marp-h5) code,svg > foreignObject > section :is(h5, marp-h5) tt,svg > foreignObject > section :is(h6, marp-h6) code,svg > foreignObject > section :is(h6, marp-h6) tt{font-size:inherit;padding:0 .2em}svg > foreignObject > section summary :is(h1, marp-h1),svg > foreignObject > section summary :is(h2, marp-h2),svg > foreignObject > section summary :is(h3, marp-h3),svg > foreignObject > section summary :is(h4, marp-h4),svg > foreignObject > section summary :is(h5, marp-h5),svg > foreignObject > section summary :is(h6, marp-h6){display:inline-block}svg > foreignObject > section summary :is(h1, marp-h1) .anchor,svg > foreignObject > section summary :is(h2, marp-h2) .anchor,svg > foreignObject > section summary :is(h3, marp-h3) .anchor,svg > foreignObject > section summary :is(h4, marp-h4) .anchor,svg > foreignObject > section summary :is(h5, marp-h5) .anchor,svg > foreignObject > section summary :is(h6, marp-h6) .anchor{margin-left:-40px}svg > foreignObject > section summary :is(h1, marp-h1),svg > foreignObject > section summary :is(h2, marp-h2){border-bottom:0;padding-bottom:0}svg > foreignObject > section ol.no-list,svg > foreignObject > section ul.no-list{list-style-type:none;padding:0}svg > foreignObject > section ol[type="a s"]{list-style-type:lower-alpha}svg > foreignObject > section ol[type="A s"]{list-style-type:upper-alpha}svg > foreignObject > section ol[type="i s"]{list-style-type:lower-roman}svg > foreignObject > section ol[type="I s"]{list-style-type:upper-roman}svg > foreignObject > section div>ol:not([type]),svg > foreignObject > section ol[type="1"]{list-style-type:decimal}svg > foreignObject > section ol ol,svg > foreignObject > section ol ul,svg > foreignObject > section ul ol,svg > foreignObject > section ul ul{margin-bottom:0;margin-top:0}svg > foreignObject > section li>p{margin-top:var(--base-size-16)}svg > foreignObject > section li+li{margin-top:.25em}svg > foreignObject > section dl{padding:0}svg > foreignObject > section dl dt{font-size:1em;font-style:italic;font-weight:var(--base-text-weight-semibold, 600);margin-top:var(--base-size-16);padding:0}svg > foreignObject > section dl dd{margin-bottom:var(--base-size-16);padding:0 var(--base-size-16)}svg > foreignObject > section table th{font-weight:var(--base-text-weight-semibold, 600)}svg > foreignObject > section table td,svg > foreignObject > section table th{border:1px solid var(--borderColor-default);padding:6px 13px}svg > foreignObject > section table td>:last-child{margin-bottom:0}svg > foreignObject > section table tr{background-color:var(--bgColor-default);border-top:1px solid var(--borderColor-muted)}svg > foreignObject > section table tr:nth-child(2n){background-color:var(--bgColor-muted)}svg > foreignObject > section table img{background-color:transparent}svg > foreignObject > section img[align=right]{padding-left:20px}svg > foreignObject > section img[align=left]{padding-right:20px}svg > foreignObject > section .emoji{background-color:transparent;max-width:none;vertical-align:text-top}svg > foreignObject > section :is(span, marp-span).frame,svg > foreignObject > section :is(span, marp-span).frame>:is(span, marp-span){display:block;overflow:hidden}svg > foreignObject > section :is(span, marp-span).frame>:is(span, marp-span){border:1px solid var(--borderColor-default);float:left;margin:13px 0 0;padding:7px;width:auto}svg > foreignObject > section :is(span, marp-span).frame :is(span, marp-span) img{display:block;float:left}svg > foreignObject > section :is(span, marp-span).frame :is(span, marp-span) :is(span, marp-span){clear:both;color:var(--fgColor-default);display:block;padding:5px 0 0}svg > foreignObject > section :is(span, marp-span).align-center{clear:both;display:block;overflow:hidden}svg > foreignObject > section :is(span, marp-span).align-center>:is(span, marp-span){display:block;margin:13px auto 0;overflow:hidden;text-align:center}svg > foreignObject > section :is(span, marp-span).align-center :is(span, marp-span) img{margin:0 auto;text-align:center}svg > foreignObject > section :is(span, marp-span).align-right{clear:both;display:block;overflow:hidden}svg > foreignObject > section :is(span, marp-span).align-right>:is(span, marp-span){display:block;margin:13px 0 0;overflow:hidden;text-align:right}svg > foreignObject > section :is(span, marp-span).align-right :is(span, marp-span) img{margin:0;text-align:right}svg > foreignObject > section :is(span, marp-span).float-left{display:block;float:left;margin-right:13px;overflow:hidden}svg > foreignObject > section :is(span, marp-span).float-left :is(span, marp-span){margin:13px 0 0}svg > foreignObject > section :is(span, marp-span).float-right{display:block;float:right;margin-left:13px;overflow:hidden}svg > foreignObject > section :is(span, marp-span).float-right>:is(span, marp-span){display:block;margin:13px auto 0;overflow:hidden;text-align:right}svg > foreignObject > section code,svg > foreignObject > section tt{background-color:var(--bgColor-neutral-muted);border-radius:6px;font-size:85%;margin:0;padding:.2em .4em;white-space:break-spaces}svg > foreignObject > section code br,svg > foreignObject > section tt br{display:none}svg > foreignObject > section del code{text-decoration:inherit}svg > foreignObject > section samp{font-size:85%}svg > foreignObject > section :is(pre, marp-pre) code{font-size:100%}svg > foreignObject > section :is(pre, marp-pre)>code{background:transparent;border:0;margin:0;padding:0;white-space:pre;word-break:normal}svg > foreignObject > section .highlight{margin-bottom:var(--base-size-16)}svg > foreignObject > section .highlight :is(pre, marp-pre){margin-bottom:0;word-break:normal}svg > foreignObject > section :is(pre, marp-pre){background-color:var(--bgColor-muted);border-radius:6px;color:var(--fgColor-default);font-size:85%;line-height:1.45;overflow:auto;padding:var(--base-size-16)}svg > foreignObject > section :is(pre, marp-pre) code,svg > foreignObject > section :is(pre, marp-pre) tt{display:inline;line-height:inherit;margin:0;overflow:visible;padding:0;word-wrap:normal;background-color:transparent;border:0}svg > foreignObject > section .csv-data td,svg > foreignObject > section .csv-data th{font-size:12px;line-height:1;overflow:hidden;padding:5px;text-align:left;white-space:nowrap}svg > foreignObject > section .csv-data .blob-num{background:var(--bgColor-default);border:0;padding:10px var(--base-size-8) 9px;text-align:right}svg > foreignObject > section .csv-data tr{border-top:0}svg > foreignObject > section .csv-data th{background:var(--bgColor-muted);border-top:0;font-weight:var(--base-text-weight-semibold, 600)}svg > foreignObject > section [data-footnote-ref]:before{content:"["}svg > foreignObject > section [data-footnote-ref]:after{content:"]"}svg > foreignObject > section .footnotes{border-top:1px solid var(--borderColor-default);color:var(--fgColor-muted);font-size:12px}svg > foreignObject > section > svg > foreignObject > section section.footnotes{--marpit-root-font-size:12px}svg > foreignObject > section .footnotes ol,svg > foreignObject > section .footnotes ol ul{padding-left:var(--base-size-16)}svg > foreignObject > section .footnotes ol ul{display:inline-block;margin-top:var(--base-size-16)}svg > foreignObject > section .footnotes li{position:relative}svg > foreignObject > section .footnotes li:target:before{border:2px solid var(--borderColor-accent-emphasis);border-radius:6px;bottom:calc(var(--base-size-8)*-1);content:"";left:calc(var(--base-size-24)*-1);pointer-events:none;position:absolute;right:calc(var(--base-size-8)*-1);top:calc(var(--base-size-8)*-1)}svg > foreignObject > section .footnotes li:target{color:var(--fgColor-default)}svg > foreignObject > section .footnotes .data-footnote-backref g-emoji{font-family:monospace}svg > foreignObject > section .pl-c{color:var(--color-prettylights-syntax-comment)}svg > foreignObject > section .pl-c1,svg > foreignObject > section .pl-s .pl-v{color:var(--color-prettylights-syntax-constant)}svg > foreignObject > section .pl-e,svg > foreignObject > section .pl-en{color:var(--color-prettylights-syntax-entity)}svg > foreignObject > section .pl-s .pl-s1,svg > foreignObject > section .pl-smi{color:var(--color-prettylights-syntax-storage-modifier-import)}svg > foreignObject > section .pl-ent{color:var(--color-prettylights-syntax-entity-tag)}svg > foreignObject > section .pl-k{color:var(--color-prettylights-syntax-keyword)}svg > foreignObject > section .pl-pds,svg > foreignObject > section .pl-s,svg > foreignObject > section .pl-s .pl-pse .pl-s1,svg > foreignObject > section .pl-sr,svg > foreignObject > section .pl-sr .pl-cce,svg > foreignObject > section .pl-sr .pl-sra,svg > foreignObject > section .pl-sr .pl-sre{color:var(--color-prettylights-syntax-string)}svg > foreignObject > section .pl-smw,svg > foreignObject > section .pl-v{color:var(--color-prettylights-syntax-variable)}svg > foreignObject > section .pl-bu{color:var(--color-prettylights-syntax-brackethighlighter-unmatched)}svg > foreignObject > section .pl-ii{background-color:var(--color-prettylights-syntax-invalid-illegal-bg);color:var(--color-prettylights-syntax-invalid-illegal-text)}svg > foreignObject > section .pl-c2{background-color:var(--color-prettylights-syntax-carriage-return-bg);color:var(--color-prettylights-syntax-carriage-return-text)}svg > foreignObject > section .pl-sr .pl-cce{color:var(--color-prettylights-syntax-string-regexp);font-weight:700}svg > foreignObject > section .pl-ml{color:var(--color-prettylights-syntax-markup-list)}svg > foreignObject > section .pl-mh,svg > foreignObject > section .pl-mh .pl-en,svg > foreignObject > section .pl-ms{color:var(--color-prettylights-syntax-markup-heading);font-weight:700}svg > foreignObject > section .pl-mi{color:var(--color-prettylights-syntax-markup-italic);font-style:italic}svg > foreignObject > section .pl-mb{color:var(--color-prettylights-syntax-markup-bold);font-weight:700}svg > foreignObject > section .pl-md{background-color:var(--color-prettylights-syntax-markup-deleted-bg);color:var(--color-prettylights-syntax-markup-deleted-text)}svg > foreignObject > section .pl-mi1{background-color:var(--color-prettylights-syntax-markup-inserted-bg);color:var(--color-prettylights-syntax-markup-inserted-text)}svg > foreignObject > section .pl-mc{background-color:var(--color-prettylights-syntax-markup-changed-bg);color:var(--color-prettylights-syntax-markup-changed-text)}svg > foreignObject > section .pl-mi2{background-color:var(--color-prettylights-syntax-markup-ignored-bg);color:var(--color-prettylights-syntax-markup-ignored-text)}svg > foreignObject > section .pl-mdr{color:var(--color-prettylights-syntax-meta-diff-range);font-weight:700}svg > foreignObject > section .pl-ba{color:var(--color-prettylights-syntax-brackethighlighter-angle)}svg > foreignObject > section .pl-sg{color:var(--color-prettylights-syntax-sublimelinter-gutter-mark)}svg > foreignObject > section .pl-corl{color:var(--color-prettylights-syntax-constant-other-reference-link);text-decoration:underline}svg > foreignObject > section [role=button]:focus:not(:focus-visible),svg > foreignObject > section [role=tabpanel][tabindex="0"]:focus:not(:focus-visible),svg > foreignObject > section a:focus:not(:focus-visible),svg > foreignObject > section button:focus:not(:focus-visible),svg > foreignObject > section summary:focus:not(:focus-visible){box-shadow:none;outline:none}svg > foreignObject > section [tabindex="0"]:focus:not(:focus-visible),svg > foreignObject > section details-dialog:focus:not(:focus-visible){outline:none}svg > foreignObject > section g-emoji{display:inline-block;font-family:Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol;font-size:1em;font-style:normal!important;font-weight:var(--base-text-weight-normal, 400);line-height:1;min-width:1ch;vertical-align:-.075em}svg > foreignObject > section g-emoji img{height:1em;width:1em}svg > foreignObject > section a:has(>p,>div,>:is(pre, marp-pre),>blockquote){display:block}svg > foreignObject > section a:has(>p,>div,>:is(pre, marp-pre),>blockquote):not(:has(.snippet-clipboard-content,>:is(pre, marp-pre))){width:-moz-fit-content;width:fit-content}svg > foreignObject > section a:has(>p,>div,>:is(pre, marp-pre),>blockquote):has(.snippet-clipboard-content,>:is(pre, marp-pre)):focus-visible{outline:2px solid var(--focus-outlineColor);outline-offset:2px}svg > foreignObject > section .task-list-item{list-style-type:none}svg > foreignObject > section .task-list-item label{font-weight:var(--base-text-weight-normal, 400)}svg > foreignObject > section .task-list-item.enabled label{cursor:pointer}svg > foreignObject > section .task-list-item+.task-list-item{margin-top:var(--base-size-4)}svg > foreignObject > section .task-list-item .handle{display:none}svg > foreignObject > section .task-list-item-checkbox{margin:0 .2em .25em -1.4em;vertical-align:middle}svg > foreignObject > section ul:dir(rtl) .task-list-item-checkbox{margin:0 -1.6em .25em .2em}svg > foreignObject > section ol:dir(rtl) .task-list-item-checkbox{margin:0 -1.6em .25em .2em}svg > foreignObject > section .contains-task-list:focus-within .task-list-item-convert-container,svg > foreignObject > section .contains-task-list:hover .task-list-item-convert-container{clip-path:none;display:block;height:24px;overflow:visible;width:auto}svg > foreignObject > section ::-webkit-calendar-picker-indicator{filter:invert(50%)}svg > foreignObject > section .markdown-alert{border-left:.25em solid var(--borderColor-default);color:inherit;margin-bottom:var(--base-size-16);padding:var(--base-size-8) var(--base-size-16)}svg > foreignObject > section .markdown-alert>:first-child{margin-top:0}svg > foreignObject > section .markdown-alert>:last-child{margin-bottom:0}svg > foreignObject > section .markdown-alert .markdown-alert-title{align-items:center;display:flex;font-weight:var(--base-text-weight-medium, 500);line-height:1}svg > foreignObject > section .markdown-alert.markdown-alert-note{border-left-color:var(--borderColor-accent-emphasis)}svg > foreignObject > section .markdown-alert.markdown-alert-note .markdown-alert-title{color:var(--fgColor-accent)}svg > foreignObject > section .markdown-alert.markdown-alert-important{border-left-color:var(--borderColor-done-emphasis)}svg > foreignObject > section .markdown-alert.markdown-alert-important .markdown-alert-title{color:var(--fgColor-done)}svg > foreignObject > section .markdown-alert.markdown-alert-warning{border-left-color:var(--borderColor-attention-emphasis)}svg > foreignObject > section .markdown-alert.markdown-alert-warning .markdown-alert-title{color:var(--fgColor-attention)}svg > foreignObject > section .markdown-alert.markdown-alert-tip{border-left-color:var(--borderColor-success-emphasis)}svg > foreignObject > section .markdown-alert.markdown-alert-tip .markdown-alert-title{color:var(--fgColor-success)}svg > foreignObject > section .markdown-alert.markdown-alert-caution{border-left-color:var(--borderColor-danger-emphasis)}svg > foreignObject > section .markdown-alert.markdown-alert-caution .markdown-alert-title{color:var(--fgColor-danger)}svg > foreignObject > section>:first-child>.heading-element:first-child{margin-top:0!important}svg > foreignObject > section .highlight :is(pre, marp-pre):has(+.zeroclipboard-container){min-height:52px}svg > foreignObject > section :is(h1, marp-h1){color:var(--h1-color);font-size:1.6em}svg > foreignObject > section :is(h1, marp-h1),svg > foreignObject > section :is(h2, marp-h2){border-bottom:none}svg > foreignObject > section :is(h2, marp-h2){font-size:1.3em}svg > foreignObject > section :is(h3, marp-h3){font-size:1.1em}svg > foreignObject > section :is(h4, marp-h4){font-size:1.05em}svg > foreignObject > section :is(h5, marp-h5){font-size:1em}svg > foreignObject > section :is(h6, marp-h6){font-size:.9em}svg > foreignObject > section :is(h1, marp-h1) strong,svg > foreignObject > section :is(h2, marp-h2) strong,svg > foreignObject > section :is(h3, marp-h3) strong,svg > foreignObject > section :is(h4, marp-h4) strong,svg > foreignObject > section :is(h5, marp-h5) strong,svg > foreignObject > section :is(h6, marp-h6) strong{color:var(--heading-strong-color);font-weight:inherit}svg > foreignObject > section :is(h1, marp-h1)::part(auto-scaling),svg > foreignObject > section :is(h2, marp-h2)::part(auto-scaling),svg > foreignObject > section :is(h3, marp-h3)::part(auto-scaling),svg > foreignObject > section :is(h4, marp-h4)::part(auto-scaling),svg > foreignObject > section :is(h5, marp-h5)::part(auto-scaling),svg > foreignObject > section :is(h6, marp-h6)::part(auto-scaling){max-height:563px}svg > foreignObject > section hr{height:0;padding-top:.25em}svg > foreignObject > section img{background-color:transparent}svg > foreignObject > section :is(pre, marp-pre){border:1px solid var(--borderColor-default);line-height:1.15;overflow:visible}svg > foreignObject > section :is(pre, marp-pre)::part(auto-scaling){max-height:529px}svg > foreignObject > section :is(pre, marp-pre) :where(.hljs){color:var(--color-prettylights-syntax-storage-modifier-import)}svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-doctag),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-keyword),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-meta .hljs-keyword),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-template-tag),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-template-variable),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-type),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-variable.language_){color:var(--color-prettylights-syntax-keyword)}svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-title),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-title.class_),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-title.class_.inherited__),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-title.function_){color:var(--color-prettylights-syntax-entity)}svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-attr),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-attribute),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-literal),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-meta),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-number),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-operator),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-selector-attr),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-selector-class),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-selector-id),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-variable){color:var(--color-prettylights-syntax-constant)}svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-meta .hljs-string),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-regexp),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-string){color:var(--color-prettylights-syntax-string)}svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-built_in),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-symbol){color:var(--color-prettylights-syntax-variable)}svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-code),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-comment),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-formula){color:var(--color-prettylights-syntax-comment)}svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-name),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-quote),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-selector-pseudo),svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-selector-tag){color:var(--color-prettylights-syntax-entity-tag)}svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-subst){color:var(--color-prettylights-syntax-storage-modifier-import)}svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-section){color:var(--color-prettylights-syntax-markup-heading);font-weight:700}svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-bullet){color:var(--color-prettylights-syntax-markup-list)}svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-emphasis){color:var(--color-prettylights-syntax-markup-italic);font-style:italic}svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-strong){color:var(--color-prettylights-syntax-markup-bold);font-weight:700}svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-addition){background-color:var(--color-prettylights-syntax-markup-inserted-bg);color:var(--color-prettylights-syntax-markup-inserted-text)}svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-deletion){background-color:var(--color-prettylights-syntax-markup-deleted-bg);color:var(--color-prettylights-syntax-markup-deleted-text)}svg > foreignObject > section footer,svg > foreignObject > section header{color:var(--header-footer-color);font-size:18px;left:30px;margin:0;position:absolute}svg > foreignObject > section header{top:21px}svg > foreignObject > section footer{bottom:21px}svg > foreignObject > section{--h1-color:light-dark(#246, #cee7ff);--header-footer-color:light-dark(hsla(0,0%,40%,.75), hsla(0,0%,60%,.75));--heading-strong-color:light-dark(#48c, #7bf);--paginate-color:light-dark(#777, #999);--base-size-4:4px;--base-size-8:8px;--base-size-16:16px;--base-size-24:24px;--base-size-40:40px;align-items:stretch;display:block;flex-flow:column nowrap;font-size:29px;height:720px;padding:78.5px;place-content:safe center center;width:1280px}svg > foreignObject > section{--marpit-root-font-size:29px}svg > foreignObject > section>:last-child,svg > foreignObject > section[data-footer]>:nth-last-child(2){margin-bottom:0}svg > foreignObject > section>:first-child,svg > foreignObject > section>header:first-child+*{margin-top:0}svg > foreignObject > section:after{bottom:21px;color:var(--paginate-color);font-size:24px;padding:0;position:absolute;right:30px}svg > foreignObject > section:after{--marpit-root-font-size:24px}svg > foreignObject > section[data-color] :is(h1, marp-h1),svg > foreignObject > section[data-color] :is(h2, marp-h2),svg > foreignObject > section[data-color] :is(h3, marp-h3),svg > foreignObject > section[data-color] :is(h4, marp-h4),svg > foreignObject > section[data-color] :is(h5, marp-h5),svg > foreignObject > section[data-color] :is(h6, marp-h6){color:currentcolor}svg > foreignObject > section{font-size:26px;padding:52px 64px}svg > foreignObject > section{--marpit-root-font-size: 26px}svg > foreignObject > section :is(h1, marp-h1){font-size:1.5em;margin-bottom:0.4em}svg > foreignObject > section blockquote{margin:0.4em 0}svg > foreignObject > section table{font-size:0.9em}svg > foreignObject > section[data-marpit-scope-Am0BVFG5] img{position:absolute;right:64px;bottom:64px;width:210px;border-radius:8px}svg > foreignObject > section[data-marpit-scope-OyelLiLO] .shrug{text-align:center;font-size:2.5em;margin:0.4em 0 0.9em}svg > foreignObject > section[data-marpit-scope-OyelLiLO] > svg > foreignObject > section section.shrug{--marpit-root-font-size: 2.5em}svg > foreignObject > section[data-marpit-scope-CIwKHwdW]{background:#1f3a5f}svg > foreignObject > section[data-marpit-scope-CIwKHwdW] :is(h1, marp-h1){color:#ffffff;font-size:2.1em;line-height:1.25}svg > foreignObject > section[data-marpit-scope-CIwKHwdW]::after{color:#c9d6e6}svg > foreignObject > section[data-marpit-scope-CIwKHwdW] img{position:absolute;right:64px;bottom:64px;width:210px;border-radius:8px}svg > foreignObject > section[data-marpit-scope-Xccb2EAw]{font-size:23px}svg > foreignObject > section[data-marpit-scope-Xccb2EAw]{--marpit-root-font-size: 23px}svg > foreignObject > section[data-marpit-scope-HWMfejNq]{font-size:24px}svg > foreignObject > section[data-marpit-scope-HWMfejNq]{--marpit-root-font-size: 24px}svg > foreignObject > section[data-marpit-scope-32pRb02C]{background:#1f3a5f}svg > foreignObject > section[data-marpit-scope-32pRb02C] :is(h1, marp-h1){color:#ffffff;font-size:2.1em;line-height:1.25}svg > foreignObject > section[data-marpit-scope-32pRb02C]::after{color:#c9d6e6}svg > foreignObject > section[data-marpit-scope-32pRb02C] img{position:absolute;right:64px;bottom:64px;width:210px;border-radius:8px}svg > foreignObject > section[data-marpit-scope-HQiNMgwb] .cols{display:grid;grid-template-columns:11fr 12fr;gap:40px;align-items:center}svg > foreignObject > section[data-marpit-scope-HQiNMgwb] .cols img{width:100%;border-radius:10px}svg > foreignObject > section[data-marpit-scope-HQiNMgwb] .cols .credit{font-size:0.65em;color:#57606a;text-align:center;margin-top:0.3em}svg > foreignObject > section[data-marpit-scope-HQiNMgwb] .cols > svg > foreignObject > section section.credit{--marpit-root-font-size: 0.65em}svg > foreignObject > section[data-marpit-scope-tzwEY7p4]{background:#1f3a5f}svg > foreignObject > section[data-marpit-scope-tzwEY7p4] :is(h1, marp-h1){color:#ffffff;font-size:2.1em;line-height:1.25}svg > foreignObject > section[data-marpit-scope-tzwEY7p4]::after{color:#c9d6e6}svg > foreignObject > section[data-marpit-scope-tzwEY7p4] img{position:absolute;right:64px;bottom:64px;width:210px;border-radius:8px}svg > foreignObject > section[data-marpit-scope-pMv090Bx]{font-size:24px}svg > foreignObject > section[data-marpit-scope-pMv090Bx]{--marpit-root-font-size: 24px}svg > foreignObject > section[data-marpit-scope-ssW46BoU]{background:#1f3a5f}svg > foreignObject > section[data-marpit-scope-ssW46BoU] :is(h1, marp-h1){color:#ffffff;font-size:2.1em;line-height:1.25}svg > foreignObject > section[data-marpit-scope-ssW46BoU]::after{color:#c9d6e6}svg > foreignObject > section[data-marpit-scope-ssW46BoU] img{position:absolute;right:64px;bottom:64px;width:210px;border-radius:8px}svg > foreignObject > section[data-marpit-scope-eAoMWu4L]{background:#1f3a5f}svg > foreignObject > section[data-marpit-scope-eAoMWu4L] :is(h1, marp-h1){color:#ffffff;font-size:2.1em;line-height:1.25}svg > foreignObject > section[data-marpit-scope-eAoMWu4L]::after{color:#c9d6e6}svg > foreignObject > section[data-marpit-scope-eAoMWu4L] img{position:absolute;right:64px;bottom:64px;width:210px;border-radius:8px}svg > foreignObject > section[data-marpit-scope-L9XGtr5N]{font-size:24px}svg > foreignObject > section[data-marpit-scope-L9XGtr5N]{--marpit-root-font-size: 24px}svg > foreignObject > section[data-marpit-scope-Qr19c757]{font-size:25px}svg > foreignObject > section[data-marpit-scope-Qr19c757]{--marpit-root-font-size: 25px}svg > foreignObject > section[data-marpit-scope-Qr19c757] .cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}svg > foreignObject > section[data-marpit-scope-jPtVDQnF]{font-size:24px}svg > foreignObject > section[data-marpit-scope-jPtVDQnF]{--marpit-root-font-size: 24px}svg > foreignObject > section[data-marpit-scope-IxOu6YwY]{font-size:24px}svg > foreignObject > section[data-marpit-scope-IxOu6YwY]{--marpit-root-font-size: 24px}svg > foreignObject > section[data-marpit-scope-Bot6oIxs]{font-size:25px}svg > foreignObject > section[data-marpit-scope-Bot6oIxs]{--marpit-root-font-size: 25px}svg > foreignObject > section[data-marpit-scope-Bot6oIxs] :is(pre, marp-pre){font-size:0.95em}svg > foreignObject > section[data-marpit-scope-PLjr4nCT]{font-size:24px}svg > foreignObject > section[data-marpit-scope-PLjr4nCT]{--marpit-root-font-size: 24px}svg > foreignObject > section[data-marpit-scope-ilzO05Ke]{font-size:24px}svg > foreignObject > section[data-marpit-scope-ilzO05Ke]{--marpit-root-font-size: 24px}svg > foreignObject > section[data-marpit-scope-9klR7j50]{font-size:23px}svg > foreignObject > section[data-marpit-scope-9klR7j50]{--marpit-root-font-size: 23px}svg > foreignObject > section[data-marpit-scope-9klR7j50] :is(pre, marp-pre){font-size:0.85em}svg > foreignObject > section[data-marpit-scope-9klR7j50] .cols{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start}svg > foreignObject > section[data-marpit-scope-KSaxrBZ0]{font-size:24px}svg > foreignObject > section[data-marpit-scope-KSaxrBZ0]{--marpit-root-font-size: 24px}svg > foreignObject > section[data-marpit-scope-Hq1yW6V7]{font-size:24px}svg > foreignObject > section[data-marpit-scope-Hq1yW6V7]{--marpit-root-font-size: 24px}svg > foreignObject > section[data-marpit-scope-JhtXXL4q]{font-size:24px}svg > foreignObject > section[data-marpit-scope-JhtXXL4q]{--marpit-root-font-size: 24px}svg > foreignObject > section[data-marpit-advanced-background="background"]{columns:initial!important;display:block!important;padding:0!important}svg > foreignObject > section[data-marpit-advanced-background="background"]::before, svg > foreignObject > section[data-marpit-advanced-background="background"]::after, svg > foreignObject > section[data-marpit-advanced-background="content"]::before, svg > foreignObject > section[data-marpit-advanced-background="content"]::after{display:none!important}svg > foreignObject > section[data-marpit-advanced-background="background"] > div[data-marpit-advanced-background-container]{all:initial;display:flex;flex-direction:row;height:100%;overflow:hidden;width:100%}svg > foreignObject > section[data-marpit-advanced-background="background"] > div[data-marpit-advanced-background-container][data-marpit-advanced-background-direction="vertical"]{flex-direction:column}svg > foreignObject > section[data-marpit-advanced-background="background"][data-marpit-advanced-background-split] > div[data-marpit-advanced-background-container]{width:var(--marpit-advanced-background-split, 50%)}svg > foreignObject > section[data-marpit-advanced-background="background"][data-marpit-advanced-background-split="right"] > div[data-marpit-advanced-background-container]{margin-left:calc(100% - var(--marpit-advanced-background-split, 50%))}svg > foreignObject > section[data-marpit-advanced-background="background"] > div[data-marpit-advanced-background-container] > figure{all:initial;background-position:center;background-repeat:no-repeat;background-size:cover;flex:auto;margin:0}svg > foreignObject > section[data-marpit-advanced-background="background"] > div[data-marpit-advanced-background-container] > figure > figcaption{position:absolute;border:0;clip:rect(0, 0, 0, 0);height:1px;margin:-1px;overflow:hidden;padding:0;white-space:nowrap;width:1px}svg > foreignObject > section[data-marpit-advanced-background="content"], svg > foreignObject > section[data-marpit-advanced-background="pseudo"]{background:transparent!important}svg > foreignObject > section[data-marpit-advanced-background="pseudo"], svg[data-marpit-svg] > foreignObject[data-marpit-advanced-background="pseudo"]{pointer-events:none!important}svg > foreignObject > section[data-marpit-advanced-background-split]{width:100%;height:100%}
+</style>
+<div class="wrap">
+<div class="masthead">
+  <p class="eyebrow">Slides &middot; University of Maryland, December 11, 2026</p>
+  <h1>The CS Curriculum in the Age of Coding Agents</h1>
+  <p class="lede">Bill Pugh, University of Maryland. Given at the University of Maryland on December 11, 2026. The first part repeats the talk given in UC San Diego&#8217;s "Tales of Modern Software Engineering" series on <a href="../2026-10-12-UCSD/">October 12, 2026</a>; the second part is a proposal for changing CMSC131/132. Beneath each slide is a list of the sources it cites; the full list is at the end.</p>
+  <div class="howto">
+    <p>Also available: <a href="./">about the talk</a> (abstract and bio), the <a href="slides.pdf">slides as a PDF</a>, and the <a href="https://github.com/billpugh/talks/blob/main/2026-12-11-UMD/references.md">reference list</a>, all in <a href="https://github.com/billpugh/talks/tree/main/2026-12-11-UMD">github.com/billpugh/talks</a>.</p>
+    <p>Comments and corrections: <a href="mailto:pugh@umd.edu">pugh@umd.edu</a>. Please refer to slides by number.</p>
+  </div>
+  <div class="toolbar">
+    <button type="button" class="primary" id="play">Play slides</button>
+    <button type="button" id="expand-all">Show all references</button>
+    <button type="button" id="collapse-all">Hide all references</button>
+    <a href="#references">All references</a>
+  </div>
+  <p class="hint">Play mode shows one slide at a time. Use the arrow keys or space to move, F for full screen, Esc to return here.</p>
+</div>
+
+<article class="slide" id="slide-1" data-n="1" data-kind="main">
+  <header class="slide-head">
+    <span class="num">1</span>
+    <h2 class="slide-title">The CS Curriculum in the Age of Coding Agents</h2>
+    <button type="button" class="play-here" data-n="1" aria-label="Play from slide 1">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="1" data-marpit-scope-Am0BVFG5="" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="1" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="the-cs-curriculum-in-the-age-of-coding-agents">The CS Curriculum in the Age of Coding Agents</h1>
+<h2 id="more-questions-than-answers">More questions than answers</h2>
+<h3 id="bill-pugh-university-of-maryland">Bill Pugh, University of Maryland</h3>
+<h3 id="professor-emeritus-of-computer-science">Professor Emeritus of Computer Science</h3>
+<h3 id="pughumdedu"><a href="mailto:pugh@umd.edu">pugh@umd.edu</a></h3>
+<p>Slides, PDF, and references: <a href="https://billpugh.github.io/talks/2026-12-11-UMD/">billpugh.github.io/talks/2026-12-11-UMD</a></p>
+<p><img src="images/qr-talks.png" alt="QR code for the slides and references" /></p>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-2" data-n="2" data-kind="main">
+  <header class="slide-head">
+    <span class="num">2</span>
+    <h2 class="slide-title">Questions, some answers and some guesses</h2>
+    <button type="button" class="play-here" data-n="2" aria-label="Play from slide 2">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="2" data-marpit-fragments="5" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="2" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="questions-some-answers-and-some-guesses">Questions, some answers and some guesses</h1>
+<p><strong>Part 1: a repeat of the talk I gave at UC San Diego on October 12, 2026</strong></p>
+<ul>
+<li data-marpit-fragment="1">How is software development changing, and which changes will last?</li>
+<li data-marpit-fragment="2">What skills should CS students have when they graduate?</li>
+<li data-marpit-fragment="3">What do we know about how AI affects learning?</li>
+<li data-marpit-fragment="4">How should the CS curriculum change, from the first programming course to the capstone?</li>
+</ul>
+<p><strong>Part 2: new for this talk</strong></p>
+<ul>
+<li data-marpit-fragment="5">Proposal for changing CMSC131/132</li>
+</ul>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-3" data-n="3" data-kind="main">
+  <header class="slide-head">
+    <span class="num">3</span>
+    <h2 class="slide-title">How much change should we prepare for?</h2>
+    <button type="button" class="play-here" data-n="3" aria-label="Play from slide 3">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="3" data-marpit-scope-OyelLiLO="" data-marpit-fragments="2" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="3" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="how-much-change-should-we-prepare-for">How much change should we prepare for?</h1>
+<div class="shrug">¯\_(ツ)_/¯</div>
+<p>Very few knowledgeable people try to make detailed predictions further than two years into the future.</p>
+<p>I'm going to pick a rate of change that I think is just a little bit conservative:</p>
+<ul>
+<li data-marpit-fragment="1">Should be good preparation for all but the rapid-change scenarios</li>
+<li data-marpit-fragment="2">If things change very rapidly, we will have moved in the right direction and can adjust</li>
+</ul>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-4" data-n="4" data-kind="main">
+  <header class="slide-head">
+    <span class="num">4</span>
+    <h2 class="slide-title">How is software development changing, and which changes will last?</h2>
+    <button type="button" class="play-here" data-n="4" aria-label="Play from slide 4">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="4" data-marpit-scope-CIwKHwdW="" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="4" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="how-is-software-development-changing-and-which-changes-will-last">How is software development changing, and which changes will last?</h1>
+<p><img src="images/qr-talks.png" alt="QR code for the slides and references" /></p>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-5" data-n="5" data-kind="main">
+  <header class="slide-head">
+    <span class="num">5</span>
+    <h2 class="slide-title">Source code will be typed by AI</h2>
+    <button type="button" class="play-here" data-n="5" aria-label="Play from slide 5">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="5" data-marpit-fragments="4" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="5" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="source-code-will-be-typed-by-ai">Source code will be <em>typed</em> by AI</h1>
+<ul>
+<li data-marpit-fragment="1">&quot;Typed,&quot; not &quot;written.&quot; I mean the text of source files. Writing software is more than that.</li>
+<li data-marpit-fragment="2"><strong>Anthropic</strong>, June 2026: more than 80% of code merged into their codebase was authored by Claude</li>
+<li data-marpit-fragment="3"><strong>Google</strong>, April 2026: 75% of new code AI-generated and approved by engineers (25% in Oct 2024, 50% fall 2025)</li>
+<li data-marpit-fragment="4"><strong>Thorsten Ball</strong>, co-creator of the Amp coding agent and author of <em>Writing a Compiler in Go</em>, July 2026: &quot;Nobody in our team really writes code by hand anymore. I certainly don't.&quot; His team poll: 99, 95, 90 percent</li>
+</ul>
+<p>Two companies and one engineer who used to write compilers by hand. One direction.</p>
+</section>
+</foreignObject></svg></div>
+  <details class="notes refs">
+    <summary>3 references</summary>
+    <ol class="refs-list"><li><a href="https://www.anthropic.com/institute/recursive-self-improvement" target="_blank" rel="noopener">When AI builds itself: Our progress toward recursive self-improvement, and its implications</a>. Anthropic (The Anthropic Institute); co-authored by Marina Favaro and Jack Clark. Anthropic Institute report, 4 June 2026. <span class="muted">The page is undated; 4 June 2026 is the date reported in press coverage.</span></li><li><a href="https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/cloud-next-2026-sundar-pichai/" target="_blank" rel="noopener">Sundar Pichai shares news from Google Cloud Next 2026</a>. Sundar Pichai. The Keyword (Google blog), 22 Apr 2026 (Google Cloud Next 2026 keynote remarks).</li><li><a href="https://thorstenball.com/talks/how-i-prompt/" target="_blank" rel="noopener">Think Harder: How I Prompt</a>. Thorsten Ball. Laracon US talk, 29 July 2026 (video with transcript). <span class="muted">Transcript from auto-generated captions.</span></li></ol>
+  </details>
+</article>
+<article class="slide" id="slide-6" data-n="6" data-kind="main">
+  <header class="slide-head">
+    <span class="num">6</span>
+    <h2 class="slide-title">This becomes near-universal even if the models stop improving</h2>
+    <button type="button" class="play-here" data-n="6" aria-label="Play from slide 6">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="6" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="6" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="this-becomes-near-universal-even-if-the-models-stop-improving">This becomes near-universal even if the models stop improving</h1>
+<p>Why not yet:</p>
+<ol>
+<li><strong>Adoption lag</strong></li>
+<li><strong>Harness headroom.</strong> The agent scaffolding can improve independently of the model, some of it company-specific</li>
+<li><strong>QA infrastructure.</strong> Rerun every affected test, static analysis, style guides, checks that the code is not getting harder to maintain, before code is ready for review or use</li>
+</ol>
+<p>None trivial. Most companies get there in about two years.</p>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-7" data-n="7" data-kind="main">
+  <header class="slide-head">
+    <span class="num">7</span>
+    <h2 class="slide-title">Prefer frameworks that are secure by design</h2>
+    <button type="button" class="play-here" data-n="7" aria-label="Play from slide 7">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="7" data-marpit-fragments="4" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="7" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="prefer-frameworks-that-are-secure-by-design">Prefer frameworks that are secure by design</h1>
+<ul>
+<li data-marpit-fragment="1">For example, prefer Rust to memory-unsafe languages</li>
+<li data-marpit-fragment="2">The <a href="https://owasp.org/projects/secure-by-design-framework">OWASP Secure by Design Framework</a></li>
+<li data-marpit-fragment="3">Use abstractions that prevent entire categories of bugs</li>
+<li data-marpit-fragment="4">Cedar (Amazon, 2023): an open-source language and engine for access control. Permissions are policies, separate from application logic, and the engine is formally modeled and its correctness properties proved with automated reasoning. <a href="https://cedarpolicy.com/">cedarpolicy.com</a></li>
+</ul>
+<p>Such frameworks make important properties and abstractions explicit in the code, making it easier for humans and agents to have a good conversation about them, and remove the concern that agents might not correctly implement them.</p>
+</section>
+</foreignObject></svg></div>
+  <details class="notes refs">
+    <summary>2 references</summary>
+    <ol class="refs-list"><li><a href="https://owasp.org/projects/secure-by-design-framework" target="_blank" rel="noopener">OWASP Secure by Design Framework</a>. OWASP Foundation. OWASP project page.</li><li><a href="https://aws.amazon.com/about-aws/whats-new/2023/05/cedar-open-source-language-access-control/" target="_blank" rel="noopener">Introducing Cedar, an open-source language for access control</a>. Amazon Web Services. AWS announcement, 10 May 2023. <span class="muted">Language site and playground: <a href="https://cedarpolicy.com/" target="_blank" rel="noopener">https://cedarpolicy.com/</a></span></li></ol>
+  </details>
+</article>
+<article class="slide" id="slide-8" data-n="8" data-kind="main">
+  <header class="slide-head">
+    <span class="num">8</span>
+    <h2 class="slide-title">Offensive AI-powered cyberattacks demand better code</h2>
+    <button type="button" class="play-here" data-n="8" aria-label="Play from slide 8">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="8" data-marpit-fragments="3" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="8" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="offensive-ai-powered-cyberattacks-demand-better-code">Offensive AI-powered cyberattacks demand better code</h1>
+<ul>
+<li data-marpit-fragment="1">The way even top development teams wrote software two years ago is no longer sufficient</li>
+<li data-marpit-fragment="2">Using AI coding models to improve security is essential, but may not be sufficient</li>
+<li data-marpit-fragment="3">Companies such as Google and Amazon are trying hard to move from C/C++ to Rust, even rewriting existing C/C++ code bases</li>
+</ul>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-9" data-n="9" data-kind="main">
+  <header class="slide-head">
+    <span class="num">9</span>
+    <h2 class="slide-title">What happens to code review</h2>
+    <button type="button" class="play-here" data-n="9" aria-label="Play from slide 9">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="9" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="9" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="what-happens-to-code-review">What happens to code review</h1>
+<p><strong>Boris Cherny, creator of Claude Code, Sept 2026, in response to &quot;What to do about slop?&quot;:</strong> production code written by Claude &quot;should have a higher bar than if it was written by a human.&quot; The bar: lint, tests, Claude-driven end-to-end tests, daily fuzzers, automated code and security review, automated refactoring.</p>
+<blockquote>
+<p>&quot;Your job is to hold the bar on code quality.&quot;</p>
+</blockquote>
+<p>He never says &quot;read the code.&quot;</p>
+<p><strong>Simon Willison, May 2026:</strong> &quot;I'm not reviewing every line of code that they write anymore, even for my production level stuff.&quot;</p>
+</section>
+</foreignObject></svg></div>
+  <details class="notes refs">
+    <summary>2 references</summary>
+    <ol class="refs-list"><li><a href="https://x.com/bcherny/status/2098217571153838124" target="_blank" rel="noopener">&quot;Every day, I get a lot of emails and messages like this one ...&quot; (thread sharing an emailed question, &quot;What to do about slop?&quot;, and his reply)</a>. Boris Cherny. Thread on X, 10 Sept 2026. <span class="muted">The thread&#x27;s first post shows the emailed question, from a developer with 12 years&#x27; experience; Cherny&#x27;s reply is the second post. Discussed by Simon Willison: <a href="https://simonwillison.net/2026/Sep/11/boris-cherny/" target="_blank" rel="noopener">https://simonwillison.net/2026/Sep/11/boris-cherny/</a></span></li><li><a href="https://www.heavybit.com/library/podcasts/high-leverage/ep-9-the-ai-coding-paradigm-shift-with-simon-willison" target="_blank" rel="noopener">Ep. #9, The AI Coding Paradigm Shift with Simon Willison</a>. Simon Willison (guest), Joseph Ruscio (host). High Leverage podcast (Heavybit), 5 May 2026. <span class="muted">The line is at about 12:00 of the episode; Willison&#x27;s own write-up, 6 May 2026: <a href="https://simonwillison.net/2026/May/6/vibe-coding-and-agentic-engineering/" target="_blank" rel="noopener">https://simonwillison.net/2026/May/6/vibe-coding-and-agentic-engineering/</a></span></li></ol>
+  </details>
+</article>
+<article class="slide" id="slide-10" data-n="10" data-kind="main">
+  <header class="slide-head">
+    <span class="num">10</span>
+    <h2 class="slide-title">Agents get very good at anything with a clear pass/fail test</h2>
+    <button type="button" class="play-here" data-n="10" aria-label="Play from slide 10">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="10" data-marpit-fragments="2" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="10" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="agents-get-very-good-at-anything-with-a-clear-passfail-test">Agents get very good at anything with a clear pass/fail test</h1>
+<ul>
+<li data-marpit-fragment="1">Anything with a clear pass/fail test can be used for <strong>reinforcement learning with verifiable rewards.</strong> The models get exceptionally good at exactly that</li>
+<li data-marpit-fragment="2">And an agent can iterate in a loop until every test passes</li>
+</ul>
+<p>So: for a well-specified problem with an adequate validation harness, functional correctness is mostly no longer the worry.</p>
+<p>The remaining issues are all the <strong>other</strong> things we expect of software.</p>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-11" data-n="11" data-kind="main">
+  <header class="slide-head">
+    <span class="num">11</span>
+    <h2 class="slide-title">What code review was always about</h2>
+    <button type="button" class="play-here" data-n="11" aria-label="Play from slide 11">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="11" data-marpit-fragments="4" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="11" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="what-code-review-was-always-about">What code review was always about</h1>
+<ul>
+<li data-marpit-fragment="1">Three studies over fifteen years: about <strong>75% of review findings are maintainability</strong>, 25% functional (Mäntylä &amp; Lassenius 2009; Bacchelli &amp; Bird 2013; Beller et al. 2014). Microsoft's own title: &quot;Code reviews do not find bugs&quot; (Czerwonka, Greiler, Tilford, 2015)</li>
+<li data-marpit-fragment="2">Much of that 75% was not style. &quot;When an experienced engineer reads a diff and says 'I don't understand this,' their confusion is the finding&quot; (Allspaw, 2026). Comprehensibility is a property of a person meeting the code, not of the code alone</li>
+<li data-marpit-fragment="3">Google's stated reason for code review: &quot;code must act as a teacher for future developers.&quot; Readability, &quot;maintaining norms&quot;: <em>that isn't how we do it here</em></li>
+<li data-marpit-fragment="4">Google tried <strong>117 code and log metrics</strong> to predict where its engineers said working code was slowing them down. <strong>None worked.</strong> Their explanation: that is a judgment comparing the code as it is to the code as it should be, and no metric can see the &quot;should&quot; (Jaspan &amp; Green, 2023)</li>
+</ul>
+</section>
+</foreignObject></svg></div>
+  <details class="notes refs">
+    <summary>7 references</summary>
+    <ol class="refs-list"><li><a href="https://doi.org/10.1109/TSE.2008.71" target="_blank" rel="noopener">What Types of Defects Are Really Discovered in Code Reviews?</a> Mika V. Mäntylä, Casper Lassenius. IEEE Transactions on Software Engineering 35(3):430-448, May/June 2009.</li><li><a href="https://doi.org/10.1109/ICSE.2013.6606617" target="_blank" rel="noopener">Expectations, Outcomes, and Challenges of Modern Code Review</a>. Alberto Bacchelli, Christian Bird. ICSE 2013 (35th International Conference on Software Engineering), pp. 712-721, May 2013. <span class="muted">Open PDF at <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/ICSE202013-codereview.pdf" target="_blank" rel="noopener">https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/ICSE202013-codereview.pdf</a></span></li><li><a href="https://doi.org/10.1145/2597073.2597082" target="_blank" rel="noopener">Modern Code Reviews in Open-Source Projects: Which Problems Do They Fix?</a> Moritz Beller, Alberto Bacchelli, Andy Zaidman, Elmar Juergens. MSR 2014 (11th Working Conference on Mining Software Repositories), pp. 202-211, May 2014. <span class="muted">Open PDF at <a href="http://sback.it/publications/msr2014.pdf" target="_blank" rel="noopener">http://sback.it/publications/msr2014.pdf</a></span></li><li><a href="https://doi.org/10.1109/ICSE.2015.131" target="_blank" rel="noopener">Code Reviews Do Not Find Bugs: How the Current Code Review Best Practice Slows Us Down</a>. Jacek Czerwonka, Michaela Greiler, Jack Tilford. ICSE 2015 (Software Engineering in Practice track), pp. 27-28, May 2015.</li><li><a href="https://www.adaptivecapacitylabs.com/2026/08/24/there-is-more-to-code-review-than-automatable-detection/" target="_blank" rel="noopener">There is more to code review than (automatable) detection</a>. John Allspaw. Blog post (Adaptive Capacity Labs), 24 Aug 2026. <span class="muted">A reply to Monperrus 2026.</span></li><li><a href="https://doi.org/10.1145/3183519.3183525" target="_blank" rel="noopener">Modern Code Review: A Case Study at Google</a>. Caitlin Sadowski, Emma Söderberg, Luke Church, Michal Sipko, Alberto Bacchelli. ICSE-SEIP 2018 (40th International Conference on Software Engineering: Software Engineering in Practice), pp. 181-190, May 2018. <span class="muted">Source of both &quot;code must act as a teacher for future developers&quot; and &quot;maintaining norms&quot;. Open PDF: <a href="https://sback.it/publications/icse2018seip.pdf" target="_blank" rel="noopener">https://sback.it/publications/icse2018seip.pdf</a></span></li><li><a href="https://doi.org/10.1109/MS.2023.3242137" target="_blank" rel="noopener">Defining, Measuring, and Managing Technical Debt</a>. Ciera Jaspan, Collin Green. IEEE Software 40(3):15-19, May/June 2023.</li></ol>
+  </details>
+</article>
+<article class="slide" id="slide-12" data-n="12" data-kind="main">
+  <header class="slide-head">
+    <span class="num">12</span>
+    <h2 class="slide-title">Three kinds of debt (Storey, 2026)</h2>
+    <button type="button" class="play-here" data-n="12" aria-label="Play from slide 12">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="12" data-marpit-fragments="3" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="12" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="three-kinds-of-debt-storey-2026">Three kinds of debt (Storey, 2026)</h1>
+<ul>
+<li data-marpit-fragment="1"><strong>Technical debt</strong> makes systems harder to change</li>
+<li data-marpit-fragment="2"><strong>Cognitive debt</strong> makes systems harder to understand</li>
+<li data-marpit-fragment="3"><strong>Intent debt</strong> makes it hard to know what the system is for</li>
+</ul>
+<blockquote>
+<p>&quot;Generative AI does not remove the challenges of software engineering; it redistributes them.&quot;</p>
+</blockquote>
+<p>Her own students: a senior team using AI to ship fast hit a wall in week eight, because &quot;no one on the team could explain why certain design decisions had been made.&quot;</p>
+</section>
+</foreignObject></svg></div>
+  <details class="notes refs">
+    <summary>1 reference</summary>
+    <ol class="refs-list"><li><a href="https://arxiv.org/abs/2603.22106" target="_blank" rel="noopener">From Technical Debt to Cognitive and Intent Debt: Rethinking Software Health in the Age of AI</a>. Margaret-Anne Storey. arXiv 2603.22106, Mar 2026 (v4, 6 Apr 2026). <span class="muted">Also published in ACM Queue 24(2), 2026, <a href="https://doi.org/10.1145/3807966" target="_blank" rel="noopener">https://doi.org/10.1145/3807966</a></span></li></ol>
+  </details>
+</article>
+<article class="slide" id="slide-13" data-n="13" data-kind="main">
+  <header class="slide-head">
+    <span class="num">13</span>
+    <h2 class="slide-title">What injury might we incur by just using AI code that passes every test?</h2>
+    <button type="button" class="play-here" data-n="13" aria-label="Play from slide 13">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="13" data-marpit-fragments="5" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="13" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="what-injury-might-we-incur-by-just-using-ai-code-that-passes-every-test">What injury might we incur by just using AI code that passes every test?</h1>
+<p>Suppose the tests are adequate and the code passes them. What might we lose?</p>
+<ul>
+<li data-marpit-fragment="1"><strong>The code may still be slop:</strong> duplication, not the way this codebase does it, structure that resists the next change, a design nobody would have chosen</li>
+<li data-marpit-fragment="2">When humans built the code, building it had benefits beyond the code:
+<ul>
+<li data-marpit-fragment="3">the people who wrote it <strong>understood</strong> it, and could change it safely</li>
+<li data-marpit-fragment="4">the <strong>reasons</strong> for its shape were in someone's head, and often in the names and structure</li>
+<li data-marpit-fragment="5">review taught newcomers <strong>how we do things here</strong>, and the conversation produced &quot;a shared understanding that neither party had prior to the discussion&quot;</li>
+</ul>
+</li>
+</ul>
+<p>Accept generated code and you get the artifact without the side effects. The tests cannot see what is missing.</p>
+</section>
+</foreignObject></svg></div>
+  <details class="notes refs">
+    <summary>1 reference</summary>
+    <ol class="refs-list"><li><a href="https://www.adaptivecapacitylabs.com/2026/08/24/there-is-more-to-code-review-than-automatable-detection/" target="_blank" rel="noopener">There is more to code review than (automatable) detection</a>. John Allspaw. Blog post (Adaptive Capacity Labs), 24 Aug 2026. <span class="muted">A reply to Monperrus 2026.</span></li></ol>
+  </details>
+</article>
+<article class="slide" id="slide-14" data-n="14" data-kind="main">
+  <header class="slide-head">
+    <span class="num">14</span>
+    <h2 class="slide-title">Code review will transform to change review</h2>
+    <button type="button" class="play-here" data-n="14" aria-label="Play from slide 14">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="14" data-marpit-scope-Xccb2EAw="" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="14" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="code-review-will-transform-to-change-review">Code review will transform to change review</h1>
+<p><strong>Marc Brooker, Distinguished Engineer, AWS, Sept 2026:</strong> &quot;I believe that, long-term, humans have no role in routinely reviewing code.&quot;</p>
+<p><strong>Two different things are likely to happen:</strong></p>
+<ol>
+<li><strong>Many changes will not need any human review.</strong> Meta's RADAR (2026): of 535K eligible low-risk, mostly bot-generated diffs, a risk model plus an LLM reviewer landed 62% (332K) with no human review and sent the other 38% to people. Everything outside the eligible categories still goes to human review</li>
+<li><strong>Changes that do need review will be reviewed above the source code.</strong> Meta's AfterVibe (2026) distills an agent session and its diff into a spec of intent, design decisions, and behavioral requirements, about one sixth the diff's size: &quot;specifications, not code, could become the primary artifact for human review.&quot; Their own open questions: will reviewers accept the spec as the thing they review, and does spec-driven review catch more bugs in practice?</li>
+</ol>
+<p><strong>The human reviewer will operate at a layer mostly above source code. How are the abstractions, specifications and design changing?</strong></p>
+</section>
+</foreignObject></svg></div>
+  <details class="notes refs">
+    <summary>4 references</summary>
+    <ol class="refs-list"><li><a href="https://x.com/MarcJBrooker/status/2101005954708021604" target="_blank" rel="noopener">&quot;There&#x27;s been a ton of talk about the role of humans in code review ... I believe that, long-term, humans have no role in routinely reviewing code.&quot; (9-post thread)</a>. Marc Brooker. Thread on X, 18 Sept 2026.</li><li><a href="https://arxiv.org/abs/2605.30208" target="_blank" rel="noopener">Automating Low-Risk Code Review at Meta: RADAR, Risk Calibration, and Review Efficiency</a>. Chris Adams, Arjun Singh Banga, Parveen Bansal, Souvik Bhattacharya, Payal Bhuptani, Rujin Cao, Pedro Canahuati, Nate Cook, Brian Ellis, Prabhakar Goyal, Gurinder Grewal, Tianyu He, Matt Labunka, Alex Manners, David Molnar, Ging Cee Ng, Vishal Parekh, Jiefu Pei, Frederic Sagnes, James Saindon, Will Shackleton, Sid Sidhu, Gursharan Singh, Karthik Chengayan Sridhar, Matt Steiner, Pratibha Udmalpet, Sean Xia, Stacey Yan, Audris Mockus, Peter Rigby, Nachiappan Nagappan (Meta). arXiv 2605.30208, May 2026 (v2 June 2026); industry preprint, no venue. <span class="muted">The 1/50 incident and 1/3 revert rates compare risk-model-selected low-risk diffs with all other diffs; the authors do not claim causality.</span></li><li><a href="https://arxiv.org/abs/2607.09900" target="_blank" rel="noopener">AfterVibe: What Remains When the Conversation Ends</a>. Matteo Paltenghi, Satish Chandra (Meta). arXiv 2607.09900, July 2026; preprint, no venue. <span class="muted">72 internal tasks; specs evaluated by a blind agent rebuild graded by LLMs; no human reviewers in the study.</span></li><li>AI in SE: The Era of Coding Agents. Satish Chandra (Meta). Keynote, REBASE 2026 at SPLASH/ISSTA, Oakland, 6 Oct 2026. <span class="muted">Slides not public; the open questions quoted on the slide are from &quot;Specs as the Source of Record: Open Problems&quot; (slide 42 as presented), as photographed by Bill Pugh and checked against the speaker&#x27;s deck.</span></li></ol>
+  </details>
+</article>
+<article class="slide" id="slide-15" data-n="15" data-kind="main">
+  <header class="slide-head">
+    <span class="num">15</span>
+    <h2 class="slide-title">What a change review would look at</h2>
+    <button type="button" class="play-here" data-n="15" aria-label="Play from slide 15">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="15" data-marpit-scope-HWMfejNq="" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="15" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="what-a-change-review-would-look-at">What a change review would look at</h1>
+<ol>
+<li><strong>The project's own abstractions and specifications.</strong> State machines, sequence diagrams, APIs and schemas, correctness properties. Kept in sync with the code, so a code change that affects a specification also updates that specification, and reviewing that update is part of the change review. Whether the code still conforms is a check an agent can run</li>
+<li><strong>A concise description of the change and its intent</strong> beyond what those specifications capture: what AfterVibe is reaching for, written from the session and the diff</li>
+<li><strong>Keep the per-change descriptions in the project's history.</strong> A record of intent that people and agents can read when asking why the code is the way it is: Storey's intent debt, paid down one change at a time</li>
+</ol>
+<p>The reviewer judges the design and the intent. The diff is there to drill into, not to read.</p>
+</section>
+</foreignObject></svg></div>
+  <details class="notes refs">
+    <summary>2 references</summary>
+    <ol class="refs-list"><li><a href="https://arxiv.org/abs/2607.09900" target="_blank" rel="noopener">AfterVibe: What Remains When the Conversation Ends</a>. Matteo Paltenghi, Satish Chandra (Meta). arXiv 2607.09900, July 2026; preprint, no venue. <span class="muted">72 internal tasks; specs evaluated by a blind agent rebuild graded by LLMs; no human reviewers in the study.</span></li><li><a href="https://arxiv.org/abs/2603.22106" target="_blank" rel="noopener">From Technical Debt to Cognitive and Intent Debt: Rethinking Software Health in the Age of AI</a>. Margaret-Anne Storey. arXiv 2603.22106, Mar 2026 (v4, 6 Apr 2026). <span class="muted">Also published in ACM Queue 24(2), 2026, <a href="https://doi.org/10.1145/3807966" target="_blank" rel="noopener">https://doi.org/10.1145/3807966</a></span></li></ol>
+  </details>
+</article>
+<article class="slide" id="slide-16" data-n="16" data-kind="main">
+  <header class="slide-head">
+    <span class="num">16</span>
+    <h2 class="slide-title">What skills should CS students have when they graduate?</h2>
+    <button type="button" class="play-here" data-n="16" aria-label="Play from slide 16">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="16" data-marpit-scope-32pRb02C="" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="16" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="what-skills-should-cs-students-have-when-they-graduate">What skills should CS students have when they graduate?</h1>
+<p><img src="images/qr-talks.png" alt="QR code for the slides and references" /></p>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-17" data-n="17" data-kind="main">
+  <header class="slide-head">
+    <span class="num">17</span>
+    <h2 class="slide-title">From programmers to engineers</h2>
+    <button type="button" class="play-here" data-n="17" aria-label="Play from slide 17">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="17" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="17" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="from-programmers-to-engineers">From programmers to engineers</h1>
+<p><strong>Ciera Jaspan, Engineering Productivity Research, Google, May 2026:</strong></p>
+<blockquote>
+<p>&quot;I kind of like that this is maybe going to be the forcing function that's going to take us from being programmers to being engineers. The code is still there. We still have to make sure it's high quality. But part of quality is not just the individual lines of code. It's about how the whole system is put together. It's about, does this system even solve the problem my users have in the first place?&quot;</p>
+</blockquote>
+<p>And earlier in the same session:</p>
+<blockquote>
+<p>&quot;we're now going to need to make sure everybody is a senior engineer, including our most junior people graduating from college today.&quot;</p>
+</blockquote>
+</section>
+</foreignObject></svg></div>
+  <details class="notes refs">
+    <summary>1 reference</summary>
+    <ol class="refs-list"><li><a href="https://youtu.be/VTYx7Ex-0bA" target="_blank" rel="noopener">A fireside chat on the evolution of the developer craft</a>. Richard Seroter (moderator), Ciera Jaspan, Aja Hammerly, Addy Osmani. Google I/O 2026 fireside chat, Professional Development track, Mountain View, 19-20 May 2026 (video uploaded 21 May 2026). <span class="muted">The quoted remarks are at 1:59 and 37:50. Session page: <a href="https://io.google/2026/explore/workshop-5" target="_blank" rel="noopener">https://io.google/2026/explore/workshop-5</a></span></li></ol>
+  </details>
+</article>
+<article class="slide" id="slide-18" data-n="18" data-kind="main">
+  <header class="slide-head">
+    <span class="num">18</span>
+    <h2 class="slide-title">What the people who hire say</h2>
+    <button type="button" class="play-here" data-n="18" aria-label="Play from slide 18">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="18" data-marpit-scope-HQiNMgwb="" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="18" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="what-the-people-who-hire-say">What the people who hire say</h1>
+<div class="cols">
+<div>
+<p><img src="images/kam-t-shape.png" alt="The T-shape: GenAI usage across the top; core software engineering as the deep stem; adjacent engineering and non-engineering at the sides" /></p>
+<div class="credit">Figure 3, Kam et al., FSE 2025 (CC BY 4.0)</div>
+</div>
+<div>
+<p><strong>Kam et al., Google + Education Development Center, FSE 2025</strong> (job analysis with expert developers, May 2024, before agents)</p>
+<p>Deep in <strong>core software engineering</strong>. Broad in using AI, in adjacent engineering (security, regulation), and in the <strong>non-engineering</strong> context: users, customers, business, market.</p>
+<p>&quot;a regular AI-enhanced developer of tomorrow will need to have the skills &amp; knowledge of today's senior developer&quot;</p>
+</div>
+</div>
+</section>
+</foreignObject></svg></div>
+  <details class="notes refs">
+    <summary>1 reference</summary>
+    <ol class="refs-list"><li><a href="https://doi.org/10.1145/3696630.3727251" target="_blank" rel="noopener">What Do Professional Software Developers Need To Know To Succeed in an Age of Artificial Intelligence?</a> Matthew Kam, Cody Miller, Miaoxin Wang, Abey Tidwell, Irene A. Lee, Joyce Malyn-Smith, Beatriz Perret, Vikram Tiwari, Joshua Kenitzer, Andrew Macvean, Erin Barrar. FSE Companion &#x27;25 (33rd ACM International Conference on the Foundations of Software Engineering), Trondheim, June 2025, pp. 947-958; arXiv 2506.00202, May 2025. <span class="muted">Open version with the full occupational profile: <a href="https://arxiv.org/abs/2506.00202" target="_blank" rel="noopener">https://arxiv.org/abs/2506.00202</a> (CC BY 4.0). The seventh author is &quot;Perret&quot; in the ACM record and &quot;Perez&quot; on arXiv.</span></li></ol>
+  </details>
+</article>
+<article class="slide" id="slide-19" data-n="19" data-kind="main">
+  <header class="slide-head">
+    <span class="num">19</span>
+    <h2 class="slide-title">Skills that used to be learned late are becoming entry requirements</h2>
+    <button type="button" class="play-here" data-n="19" aria-label="Play from slide 19">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="19" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="19" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="skills-that-used-to-be-learned-late-are-becoming-entry-requirements">Skills that used to be learned late are becoming entry requirements</h1>
+<p>Specification. Testing and quality assurance. Version control. Design. Reading and explaining code you did not write. Working with people who are not software developers.</p>
+<p>Students used to pick these up in senior courses, internships, side projects, or the first year on the job.</p>
+<p><strong>We could have been teaching many of these fifteen years ago. Some CS programs were.</strong></p>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-20" data-n="20" data-kind="main">
+  <header class="slide-head">
+    <span class="num">20</span>
+    <h2 class="slide-title">Depth and detectors</h2>
+    <button type="button" class="play-here" data-n="20" aria-label="Play from slide 20">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="20" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="20" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="depth-and-detectors">Depth and <em>detectors</em></h1>
+<p><strong>Shriram Krishnamurthi, &quot;Advice to the New College Student in the AI Era,&quot; summer 2026:</strong></p>
+<blockquote>
+<p>&quot;the purpose of going to college is to emerge as close to middle-aged as possible ... cognitively. The way you do that is to acquire depth.&quot;</p>
+</blockquote>
+<blockquote>
+<p>&quot;the scars of battle help you develop a finely-tuned sense of what can go wrong. This translates into high-quality detectors that identify various kinds of weaknesses: bullshit, threats to validity, ground not covered, and so on.&quot;</p>
+</blockquote>
+<p><em>Detectors</em> = a person's internal alarms. Not a tool.</p>
+<blockquote>
+<p>&quot;Long, manual slogs helped us build up those detectors, and now we have tools that amplify the need for them. Without those detectors, modern AI tools set you up for epic failure — and the worst part is, without the detectors, you won't even know you've failed.&quot;</p>
+</blockquote>
+</section>
+</foreignObject></svg></div>
+  <details class="notes refs">
+    <summary>1 reference</summary>
+    <ol class="refs-list"><li><a href="https://docs.google.com/document/d/e/2PACX-1vTJCxGsti7I_b7VKuAcTtDaR1YnobE8qW4Zy8EWi2u-5_F0vNdFwAG59EQZxFDJuOqjo0cpqQHQlf3Q/pub" target="_blank" rel="noopener">Advice to the New College Student in the AI Era</a>. Shriram Krishnamurthi. Published Google Doc, late summer 2026.</li></ol>
+  </details>
+</article>
+<article class="slide" id="slide-21" data-n="21" data-kind="main">
+  <header class="slide-head">
+    <span class="num">21</span>
+    <h2 class="slide-title">Software is more than source code and unit tests</h2>
+    <button type="button" class="play-here" data-n="21" aria-label="Play from slide 21">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="21" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="21" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="software-is-more-than-source-code-and-unit-tests">Software is more than source code and unit tests</h1>
+<p>Software includes decisions and thinking about:</p>
+<ol>
+<li><strong>What</strong> the software must do, and what properties it must have</li>
+<li><strong>How</strong> it accomplishes that: strategies, algorithms, architecture, interfaces</li>
+<li><strong>Gaining confidence</strong> that what was built serves its intended purpose</li>
+</ol>
+<p>These concerns are spread across many documents and artifacts: requirements, design documents, diagrams, API and schema definitions, tests, conventions files, review discussions, and the code itself. Often jumbled.</p>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-22" data-n="22" data-kind="main">
+  <header class="slide-head">
+    <span class="num">22</span>
+    <h2 class="slide-title">Confidence is bigger than tests: exposure notification</h2>
+    <button type="button" class="play-here" data-n="22" aria-label="Play from slide 22">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="22" data-marpit-fragments="5" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="22" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="confidence-is-bigger-than-tests-exposure-notification">Confidence is bigger than tests: exposure notification</h1>
+<p>At Apple, on COVID exposure notification:</p>
+<ul>
+<li data-marpit-fragment="1">Nothing logged in the clear on Apple servers. Not even the number of users in a region</li>
+<li data-marpit-fragment="2">Opt-in privacy-preserving analytics: you could only learn what you had decided <strong>in advance</strong> to ask, and devices added noise</li>
+<li data-marpit-fragment="3">We needed two significant revisions. We had missed the most important question: <strong>are people who get a notification more likely to contract COVID?</strong></li>
+<li data-marpit-fragment="4">After vaccines, base rates fell and the noise swamped the signal. We had to argue for new analytics</li>
+<li data-marpit-fragment="5">The analytics also found bugs in Apple's and Google's code that we would never have known about</li>
+</ul>
+</section>
+</foreignObject></svg></div>
+  <details class="notes refs">
+    <summary>1 reference</summary>
+    <ol class="refs-list"><li><a href="https://covid19-static.cdn-apple.com/applications/covid19/current/static/contact-tracing/pdf/ENPA_White_Paper.pdf" target="_blank" rel="noopener">Exposure Notification Privacy-preserving Analytics (ENPA) White Paper</a>. Apple and Google. White paper, April 2021.</li></ol>
+  </details>
+</article>
+<article class="slide" id="slide-23" data-n="23" data-kind="main">
+  <header class="slide-head">
+    <span class="num">23</span>
+    <h2 class="slide-title">Design documentation is where humans matter most right now</h2>
+    <button type="button" class="play-here" data-n="23" aria-label="Play from slide 23">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="23" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="23" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="design-documentation-is-where-humans-matter-most-right-now">Design documentation is where humans matter most right now</h1>
+<p>Sequence diagrams. State machines. Externally exposed APIs you cannot refactor after release. Complex types and schemas.</p>
+<p>Some might have just lived in developers' heads, or in a document somewhere that did not track revisions with the code and quietly went stale. Now: <strong>humans author and review the design; models keep it in sync with the code and tests.</strong></p>
+<blockquote>
+<p>&quot;the responsibilities of software developers are rapidly becoming more about designing and less about programming.&quot; Shaw, Hilton, Fairbanks, <em>IEEE Software</em>, Mar-Apr 2026</p>
+</blockquote>
+<p>Caution (Storey): &quot;Resist the automation of understanding.&quot;</p>
+</section>
+</foreignObject></svg></div>
+  <details class="notes refs">
+    <summary>2 references</summary>
+    <ol class="refs-list"><li><a href="https://doi.org/10.1109/MS.2025.3646316" target="_blank" rel="noopener">AI Tools Make Design Skills More Important than Ever</a>. Mary Shaw, Michael Hilton, George Fairbanks. IEEE Software 43(2), Mar-Apr 2026 (The Pragmatic Designer column). <span class="muted">Open copy on Fairbanks&#x27;s site: <a href="https://georgefairbanks.com/ieee-software-v43-n2-mar-apr-2026-ai-tools" target="_blank" rel="noopener">https://georgefairbanks.com/ieee-software-v43-n2-mar-apr-2026-ai-tools</a></span></li><li><a href="https://arxiv.org/abs/2603.22106" target="_blank" rel="noopener">From Technical Debt to Cognitive and Intent Debt: Rethinking Software Health in the Age of AI</a>. Margaret-Anne Storey. arXiv 2603.22106, Mar 2026 (v4, 6 Apr 2026). <span class="muted">Also published in ACM Queue 24(2), 2026, <a href="https://doi.org/10.1145/3807966" target="_blank" rel="noopener">https://doi.org/10.1145/3807966</a></span></li></ol>
+  </details>
+</article>
+<article class="slide" id="slide-24" data-n="24" data-kind="main">
+  <header class="slide-head">
+    <span class="num">24</span>
+    <h2 class="slide-title">What do we know about how AI affects learning?</h2>
+    <button type="button" class="play-here" data-n="24" aria-label="Play from slide 24">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="24" data-marpit-scope-tzwEY7p4="" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="24" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="what-do-we-know-about-how-ai-affects-learning">What do we know about how AI affects learning?</h1>
+<p><img src="images/qr-talks.png" alt="QR code for the slides and references" /></p>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-25" data-n="25" data-kind="main">
+  <header class="slide-head">
+    <span class="num">25</span>
+    <h2 class="slide-title">What counts as learning?</h2>
+    <button type="button" class="play-here" data-n="25" aria-label="Play from slide 25">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="25" data-marpit-fragments="4" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="25" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="what-counts-as-learning">What counts as learning?</h1>
+<ul>
+<li data-marpit-fragment="1">Learning is not the same as getting the task done or the score on the test</li>
+<li data-marpit-fragment="2">Acquiring a skill requires mental effort and, usually, productive struggle and failure along the way</li>
+<li data-marpit-fragment="3">The research question is not &quot;do students perform better with AI&quot; but &quot;what skills have students acquired&quot;</li>
+<li data-marpit-fragment="4">Many published papers on the impact of AI on student learning date from before agentic AI coding tools were good. Impact of current and future models uncertain</li>
+</ul>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-26" data-n="26" data-kind="main">
+  <header class="slide-head">
+    <span class="num">26</span>
+    <h2 class="slide-title">Performance is not learning</h2>
+    <button type="button" class="play-here" data-n="26" aria-label="Play from slide 26">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="26" data-marpit-fragments="3" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="26" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="performance-is-not-learning">Performance is not learning</h1>
+<p><strong>Bastani et al., PNAS 2025</strong> (about 1,000 high-school math students, randomized):</p>
+<ul>
+<li data-marpit-fragment="1">With unguarded GPT-4 during practice: <strong>+48%</strong> on practice problems</li>
+<li data-marpit-fragment="2">On the unassisted exam: <strong>−17%</strong> versus students who never had access</li>
+<li data-marpit-fragment="3">With a tutor scaffold that withheld answers: harm removed, no gain</li>
+</ul>
+<p><strong>Anthropic, Jan 2026</strong> (52 junior engineers learning a Python library): AI-assisted group <strong>50%</strong> on the follow-up quiz vs <strong>67%</strong> hand-coding. The AI group finished only two minutes faster.</p>
+<p>You can cheat yourself by completing the task without obtaining the learning the task was designed to provide, even if you are allowed to use AI.</p>
+</section>
+</foreignObject></svg></div>
+  <details class="notes refs">
+    <summary>2 references</summary>
+    <ol class="refs-list"><li><a href="https://doi.org/10.1073/pnas.2422633122" target="_blank" rel="noopener">Generative AI without guardrails can harm learning: Evidence from high school mathematics</a>. Hamsa Bastani, Osbert Bastani, Alp Sungu, Haosen Ge, Özge Kabakcı, Rei Mariman. PNAS 122(26), e2422633122, June 2025. <span class="muted">The SSRN preprint (July 2024) was titled &quot;Generative AI Can Harm Learning&quot;.</span></li><li><a href="https://www.anthropic.com/research/AI-assistance-coding-skills" target="_blank" rel="noopener">How AI assistance impacts the formation of coding skills</a>. Judy Hanwen Shen, Alex Tamkin (Anthropic). Anthropic research post, 29 Jan 2026; paper &quot;How AI Impacts Skill Formation&quot;, arXiv 2601.20245, Jan 2026. <span class="muted">Paper: <a href="https://arxiv.org/abs/2601.20245" target="_blank" rel="noopener">https://arxiv.org/abs/2601.20245</a></span></li></ol>
+  </details>
+</article>
+<article class="slide" id="slide-27" data-n="27" data-kind="main">
+  <header class="slide-head">
+    <span class="num">27</span>
+    <h2 class="slide-title">Not specific to CS: a randomized trial across UMD</h2>
+    <button type="button" class="play-here" data-n="27" aria-label="Play from slide 27">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="27" data-marpit-scope-pMv090Bx="" data-marpit-fragments="4" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="27" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="not-specific-to-cs-a-randomized-trial-across-umd">Not specific to CS: a randomized trial across UMD</h1>
+<p><strong>Liu, Sweet, Chen, et al., University of Maryland, preprint dated Sept 29, 2026.</strong> Fall 2025: 30 instructors in 11 of UMD's 12 colleges, 2,379 students. Instructors were randomized to turn on UMD's course-grounded GPT-4o study assistant.</p>
+<ul>
+<li data-marpit-fragment="1">Only <strong>15%</strong> of the students offered it ever used it</li>
+<li data-marpit-fragment="2">Among sections of the same course: final grades <strong>0.37 SD lower</strong> (about 4 points of 100); activity on the course site <strong>0.9 SD lower</strong></li>
+<li data-marpit-fragment="3">Students who never opened it lost about as much as those who did. Larger losses for first-generation students</li>
+<li data-marpit-fragment="4"><strong>74%</strong> of requests asked for an answer or explanation. <strong>0.7%</strong> asked for feedback on the student's own work</li>
+</ul>
+<p>Putting an AI tool in a course is not the same as integrating it into the teaching. It was left in answer-giving mode, and no instructor built assignments around it.</p>
+</section>
+</foreignObject></svg></div>
+  <details class="notes refs">
+    <summary>1 reference</summary>
+    <ol class="refs-list"><li><a href="https://doi.org/10.26300/y3f8-vh05" target="_blank" rel="noopener">The Effects of Course-Integrated AI Tutoring on Student Performance and Engagement: A Randomized University Trial</a>. Jing Liu, Tracy Sweet, Marty Haoyuan Chen, Jonathan Engelberg, Martyn Clark, Axel Persaud, Alia Lancaster, Jeffrey Hollingsworth, Jennifer King Rice, Megan Masters. Working paper, EdWorkingPaper 26-1598, Annenberg Institute at Brown University, Sept 2026. <span class="muted">Preprint, not peer reviewed. Landing page: <a href="https://edworkingpapers.com/ai26-1598" target="_blank" rel="noopener">https://edworkingpapers.com/ai26-1598</a></span></li></ol>
+  </details>
+</article>
+<article class="slide" id="slide-28" data-n="28" data-kind="main">
+  <header class="slide-head">
+    <span class="num">28</span>
+    <h2 class="slide-title">Struggle has to land on the right thing</h2>
+    <button type="button" class="play-here" data-n="28" aria-label="Play from slide 28">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="28" data-marpit-fragments="3" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="28" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="struggle-has-to-land-on-the-right-thing">Struggle has to land on the right thing</h1>
+<ul>
+<li data-marpit-fragment="1">Bjork: a difficulty is desirable only if it exercises the process you are trying to build. A logic error in a loop exercises how programs run. A missing colon does not</li>
+<li data-marpit-fragment="2">Kapur, &quot;productive failure&quot;: students who first attempt problems they have not yet been taught how to solve, and then get instruction, learn more than students who get the instruction first and then practice, <strong>provided the failure is safe and is followed by consolidation.</strong> A meta-analysis of 53 studies puts the effect at about a third of a standard deviation, larger when done well</li>
+<li data-marpit-fragment="3">Krishnamurthi's test for the student: <strong>&quot;Am I eliminating failure?&quot;</strong></li>
+</ul>
+</section>
+</foreignObject></svg></div>
+  <details class="notes refs">
+    <summary>4 references</summary>
+    <ol class="refs-list"><li><a href="https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/04/EBjork_RBjork_2011.pdf" target="_blank" rel="noopener">Making Things Hard on Yourself, But in a Good Way: Creating Desirable Difficulties to Enhance Learning</a>. Elizabeth L. Bjork, Robert A. Bjork. Book chapter in M. A. Gernsbacher, R. W. Pew, L. M. Hough, J. R. Pomerantz (eds.), Psychology and the Real World: Essays Illustrating Fundamental Contributions to Society, Worth Publishers, 2011, pp. 56-64.</li><li><a href="https://doi.org/10.3102/00346543211019105" target="_blank" rel="noopener">When Problem Solving Followed by Instruction Works: Evidence for Productive Failure</a>. Tanmay Sinha, Manu Kapur. Review of Educational Research 91(5), 2021. <span class="muted">A meta-analysis of 53 studies (166 comparisons).</span></li><li><a href="https://doi.org/10.1080/07370000802212669" target="_blank" rel="noopener">Productive Failure</a>. Manu Kapur. Cognition and Instruction 26(3):379-424, 2008.</li><li><a href="https://docs.google.com/document/d/e/2PACX-1vTJCxGsti7I_b7VKuAcTtDaR1YnobE8qW4Zy8EWi2u-5_F0vNdFwAG59EQZxFDJuOqjo0cpqQHQlf3Q/pub" target="_blank" rel="noopener">Advice to the New College Student in the AI Era</a>. Shriram Krishnamurthi. Published Google Doc, late summer 2026.</li></ol>
+  </details>
+</article>
+<article class="slide" id="slide-29" data-n="29" data-kind="main">
+  <header class="slide-head">
+    <span class="num">29</span>
+    <h2 class="slide-title">Students who skip the learning strategies do not find out until it is too late</h2>
+    <button type="button" class="play-here" data-n="29" aria-label="Play from slide 29">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="29" data-marpit-fragments="3" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="29" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="students-who-skip-the-learning-strategies-do-not-find-out-until-it-is-too-late">Students who skip the learning strategies do not find out until it is too late</h1>
+<ul>
+<li data-marpit-fragment="1">Prather et al. 2024 (21 CS1 students, think-aloud with Copilot and ChatGPT): new metacognitive difficulties when coding with AI: being interrupted by suggestions, being misled down the wrong path, and being behind without knowing it</li>
+<li data-marpit-fragment="2">Denny et al. 2025, 1,028 intro students at the University of Auckland working on underspecified problems: about <strong>95%</strong> of A students probed the oracle before coding; <strong>more than half</strong> of D students never did</li>
+<li data-marpit-fragment="3">Bastani's students who practiced with AI felt fine right up to the exam</li>
+</ul>
+<p>If the course only <em>recommends</em> the strategies that lead to learning, the students who most need them will not adopt them. The course has to push everyone into them.</p>
+</section>
+</foreignObject></svg></div>
+  <details class="notes refs">
+    <summary>3 references</summary>
+    <ol class="refs-list"><li><a href="https://doi.org/10.1145/3632620.3671116" target="_blank" rel="noopener">The Widening Gap: The Benefits and Harms of Generative AI for Novice Programmers</a>. James Prather, Brent Reeves, Juho Leinonen, Stephen MacNeil, Arisoa S. Randrianasolo, Brett A. Becker, Bailey Kimmel, Jared Wright, Ben Briggs. ICER 2024 (ACM Conference on International Computing Education Research), Aug 2024. <span class="muted">Open version at <a href="https://arxiv.org/abs/2405.17739" target="_blank" rel="noopener">https://arxiv.org/abs/2405.17739</a></span></li><li><a href="https://doi.org/10.1145/3724363.3729093" target="_blank" rel="noopener">Probing the Unknown: Exploring Student Interactions with Probeable Problems at Scale in Introductory Programming</a>. Paul Denny, Viraj Kumar, Stephen MacNeil, James Prather, Juho Leinonen. ITiCSE 2025, July 2025; arXiv 2504.11723, Apr 2025. <span class="muted">Open version at <a href="https://arxiv.org/abs/2504.11723" target="_blank" rel="noopener">https://arxiv.org/abs/2504.11723</a></span></li><li><a href="https://doi.org/10.1073/pnas.2422633122" target="_blank" rel="noopener">Generative AI without guardrails can harm learning: Evidence from high school mathematics</a>. Hamsa Bastani, Osbert Bastani, Alp Sungu, Haosen Ge, Özge Kabakcı, Rei Mariman. PNAS 122(26), e2422633122, June 2025. <span class="muted">The SSRN preprint (July 2024) was titled &quot;Generative AI Can Harm Learning&quot;.</span></li></ol>
+  </details>
+</article>
+<article class="slide" id="slide-30" data-n="30" data-kind="main">
+  <header class="slide-head">
+    <span class="num">30</span>
+    <h2 class="slide-title">Adding AI to a course shouldn&#x27;t make it easier; maybe harder</h2>
+    <button type="button" class="play-here" data-n="30" aria-label="Play from slide 30">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="30" data-marpit-fragments="3" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="30" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="adding-ai-to-a-course-shouldnt-make-it-easier-maybe-harder">Adding AI to a course shouldn't make it easier; maybe harder</h1>
+<p><strong>For both students and instructor.</strong></p>
+<ul>
+<li data-marpit-fragment="1">Need to decide what the important concepts and skills this course builds</li>
+<li data-marpit-fragment="2">It can't be just &quot;complete a task&quot;</li>
+<li data-marpit-fragment="3">Deftly navigate the use of AI so students productively struggle on tasks that build those important skills, while minimizing the struggle with unimportant ones</li>
+</ul>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-31" data-n="31" data-kind="main">
+  <header class="slide-head">
+    <span class="num">31</span>
+    <h2 class="slide-title">Two obvious ways to patch an existing programming course</h2>
+    <button type="button" class="play-here" data-n="31" aria-label="Play from slide 31">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="31" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="31" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="two-obvious-ways-to-patch-an-existing-programming-course">Two obvious ways to patch an existing programming course</h1>
+<ol>
+<li><strong>Ban AI</strong> on programming assignments</li>
+<li><strong>Allow AI at the student's discretion</strong>, but leave the content unchanged from before AI, and what students are responsible for on exams unchanged</li>
+</ol>
+<p>A coherent case can be made for 1, and some courses may do it until we have better approaches. But it cannot be enforced.</p>
+<p><strong>2 could end badly.</strong> Some students will avoid the challenges needed to learn skills that are still being tested, and will not find out until the exam. Unfortunately, 2 is what many courses have drifted into.</p>
+<p>Anything beyond patching means moving topics around and re-imagining the course.</p>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-32" data-n="32" data-kind="main">
+  <header class="slide-head">
+    <span class="num">32</span>
+    <h2 class="slide-title">How should the CS curriculum change, from the first programming course to the capstone?</h2>
+    <button type="button" class="play-here" data-n="32" aria-label="Play from slide 32">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="32" data-marpit-scope-ssW46BoU="" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="32" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="how-should-the-cs-curriculum-change-from-the-first-programming-course-to-the-capstone">How should the CS curriculum change, from the first programming course to the capstone?</h1>
+<p><img src="images/qr-talks.png" alt="QR code for the slides and references" /></p>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-33" data-n="33" data-kind="main">
+  <header class="slide-head">
+    <span class="num">33</span>
+    <h2 class="slide-title">Changing a curriculum</h2>
+    <button type="button" class="play-here" data-n="33" aria-label="Play from slide 33">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="33" data-marpit-fragments="4" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="33" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="changing-a-curriculum">Changing a curriculum</h1>
+<ul>
+<li data-marpit-fragment="1">A CS department cannot reinvent its courses every year or two</li>
+<li data-marpit-fragment="2">A course has to reuse <strong>60 to 90% of its material</strong> from one year to the next, or it cannot be staffed, approved, or taught well</li>
+<li data-marpit-fragment="3">So the question is not &quot;what should the course look like this fall&quot; but &quot;what can we build that stays mostly right for several years&quot;</li>
+<li data-marpit-fragment="4">Fundamentals change over decades. Effective use of AI tools changes in months. Design the course so the perishable part is small and swappable</li>
+</ul>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-34" data-n="34" data-kind="main">
+  <header class="slide-head">
+    <span class="num">34</span>
+    <h2 class="slide-title">Every layer changes</h2>
+    <button type="button" class="play-here" data-n="34" aria-label="Play from slide 34">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="34" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="34" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="every-layer-changes">Every layer changes</h1>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>What changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Intro</td>
+<td>Concepts without the syntax tax; specification; verification</td>
+</tr>
+<tr>
+<td>Data structures, systems</td>
+<td>Read and audit generated code; invariants; performance, memory, behavior under stress</td>
+</tr>
+<tr>
+<td>Software engineering</td>
+<td>Design documentation, API design, types and schemas, review as norm-setting, the three debts</td>
+</tr>
+<tr>
+<td>Capstone</td>
+<td>An intent-debt laboratory</td>
+</tr>
+</tbody>
+</table>
+<p>Experiments are wanted throughout. <strong>The intro course is where they are urgently needed.</strong></p>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-35" data-n="35" data-kind="main">
+  <header class="slide-head">
+    <span class="num">35</span>
+    <h2 class="slide-title">Proposal for changing CMSC131/132</h2>
+    <button type="button" class="play-here" data-n="35" aria-label="Play from slide 35">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="35" data-marpit-scope-eAoMWu4L="" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="35" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="proposal-for-changing-cmsc131132">Proposal for changing CMSC131/132</h1>
+<p><img src="images/qr-talks.png" alt="QR code for the slides and references" /></p>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-36" data-n="36" data-kind="main">
+  <header class="slide-head">
+    <span class="num">36</span>
+    <h2 class="slide-title">CMSC131: the one course without AI help</h2>
+    <button type="button" class="play-here" data-n="36" aria-label="Play from slide 36">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="36" data-marpit-fragments="3" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="36" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="cmsc131-the-one-course-without-ai-help">CMSC131: the one course without AI help</h1>
+<ul>
+<li data-marpit-fragment="1">In 131, students write their own code and take quizzes and exams with <strong>no AI help</strong></li>
+<li data-marpit-fragment="2">It is worth doing to build foundations. And on simple CS1 assignments an AI cannot help much without just doing the assignment</li>
+<li data-marpit-fragment="3">In 132 and after, expect students to have some AI help. The tools keep improving, and a ban gets harder to hold as the problems get harder</li>
+</ul>
+<p>So the question for 131: knowing that eventually all source code will be typed by AI, <strong>which concepts will be useful then, and can be taught effectively without AI coding?</strong></p>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-37" data-n="37" data-kind="main">
+  <header class="slide-head">
+    <span class="num">37</span>
+    <h2 class="slide-title">What CMSC131 assesses today</h2>
+    <button type="button" class="play-here" data-n="37" aria-label="Play from slide 37">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="37" data-marpit-scope-L9XGtr5N="" data-marpit-fragments="4" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="37" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="what-cmsc131-assesses-today">What CMSC131 assesses today</h1>
+<p>From 31 exams, by share of points:</p>
+<table>
+<thead>
+<tr>
+<th>Write a routine whose algorithm is given or obvious</th>
+<th>Recall a rule</th>
+<th>Reason about a memory diagram</th>
+<th>Devise an algorithm</th>
+<th>Trace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>66%</strong></td>
+<td>18%</td>
+<td>7%</td>
+<td>7%</td>
+<td>2%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li data-marpit-fragment="1">No exam question asks a student to <strong>choose test cases</strong>, <strong>choose a data representation</strong>, or <strong>decide how to decompose a problem</strong></li>
+<li data-marpit-fragment="2">Of 453 questions that ask for code (exams, quizzes, projects): <strong>221</strong> have no special case to handle, <strong>208</strong> spell out every case, and <strong>24</strong> leave one for the student to notice</li>
+<li data-marpit-fragment="3">About 7% of exam points ask for judgment on anything a developer supervising an AI would need</li>
+<li data-marpit-fragment="4">26% of exam points are on Java idiom or on things that exist only in Java</li>
+</ul>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-38" data-n="38" data-kind="main">
+  <header class="slide-head">
+    <span class="num">38</span>
+    <h2 class="slide-title">Three principles for what 131 covers</h2>
+    <button type="button" class="play-here" data-n="38" aria-label="Play from slide 38">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="38" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="38" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="three-principles-for-what-131-covers">Three principles for what 131 covers</h1>
+<ol>
+<li><strong>Move out the recipes an AI will write.</strong> Keep the concepts behind them</li>
+<li><strong>Prefer concepts that are not specific to Java</strong></li>
+<li><strong>Work with code you didn't write:</strong> trace it, understand it, find the fault, change it</li>
+</ol>
+<p>Students still write their own code in 131. Loops, conditionals, and decomposing a problem into methods stay: as far as anyone knows, writing them is how the understanding gets built.</p>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-39" data-n="39" data-kind="main">
+  <header class="slide-head">
+    <span class="num">39</span>
+    <h2 class="slide-title">Move out the recipes an AI will write</h2>
+    <button type="button" class="play-here" data-n="39" aria-label="Play from slide 39">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="39" data-marpit-scope-Qr19c757="" data-marpit-fragments="9" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="39" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="1-move-out-the-recipes-an-ai-will-write">1. Move out the recipes an AI will write</h1>
+<div class="cols">
+<div>
+<p><strong>The code: leaves 131</strong></p>
+<ul>
+<li data-marpit-fragment="1">Writing a proper <code>equals(Object)</code> and <code>hashCode</code></li>
+<li data-marpit-fragment="2">Deep copy of a two-dimensional array</li>
+<li data-marpit-fragment="3">Copy constructors as an idiom</li>
+<li data-marpit-fragment="4">Defensive-copying code</li>
+</ul>
+</div>
+<div>
+<p><strong>The concepts: stay in 131</strong></p>
+<ul>
+<li data-marpit-fragment="5">What properties <code>equals</code> and <code>compareTo</code> must have</li>
+<li data-marpit-fragment="6">What it means to leave a field out of <code>equals</code></li>
+<li data-marpit-fragment="7"><code>equals</code> on a mutable object; comparing objects with <code>double</code> fields</li>
+<li data-marpit-fragment="8">Which data is shared and which is copied; who may change it</li>
+<li data-marpit-fragment="9">Spotting where a copy is needed, and the design that avoids it (immutable objects)</li>
+</ul>
+</div>
+</div>
+<p>Current models write the code in the first list correctly. Students will delegate it. A later course can look at <strong>why</strong> the details are fiddly and at how an AI handles them.</p>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-40" data-n="40" data-kind="main">
+  <header class="slide-head">
+    <span class="num">40</span>
+    <h2 class="slide-title">Prefer concepts that are not specific to Java</h2>
+    <button type="button" class="play-here" data-n="40" aria-label="Play from slide 40">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="40" data-marpit-scope-jPtVDQnF="" data-marpit-fragments="2" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="40" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="2-prefer-concepts-that-are-not-specific-to-java">2. Prefer concepts that are not specific to Java</h1>
+<ul>
+<li data-marpit-fragment="1">Knowledge specific to one language is a good thing to <strong>delegate to an AI model</strong>, even for students who keep working in Java</li>
+<li data-marpit-fragment="2">A student who leaves CS for another major, and later works with an agent in Python or JavaScript, keeps the concepts</li>
+</ul>
+<p><strong>Comes into 131, or gets more weight:</strong> immutable values (records), sets and maps, recursion that a loop cannot replace, choosing how to represent data, why computer numbers are not mathematical numbers</p>
+<p><strong>Moves to 132:</strong> extending classes and abstract classes, <code>try</code>/<code>catch</code> and checked exceptions, writing <code>equals</code> and <code>hashCode</code>, mutable linked structures</p>
+<p>Where lab time goes today: about <strong>12%</strong> on constructors, getters and setters, <code>toString</code>, <code>this</code>, and <code>static</code>. On sets and maps: <strong>none</strong>.</p>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-41" data-n="41" data-kind="main">
+  <header class="slide-head">
+    <span class="num">41</span>
+    <h2 class="slide-title">Work with code you didn&#x27;t write</h2>
+    <button type="button" class="play-here" data-n="41" aria-label="Play from slide 41">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="41" data-marpit-scope-IxOu6YwY="" data-marpit-fragments="4" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="41" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="3-work-with-code-you-didnt-write">3. Work with code you didn't write</h1>
+<p>What 131 does now:</p>
+<ul>
+<li data-marpit-fragment="1">Exams trace <strong>snippets of a dozen lines</strong> written for the question</li>
+<li data-marpit-fragment="2">Of 164 lab and exercise documents: <strong>one</strong> activity has students find a real fault (35 lines, with planted bugs announced in advance). <strong>Two</strong> have them change provided code. None is graded</li>
+<li data-marpit-fragment="3">The graded debugging work is operating the debugger on <strong>correct</strong> code: &quot;step into the <code>getRectangle</code> method&quot;</li>
+<li data-marpit-fragment="4">Larger programs appear only as TA walkthroughs</li>
+</ul>
+<p>Proposed: a program of a few classes and a failing test, find the fault. Working code and a changed requirement, make the change. <strong>Assessed, not only practiced.</strong></p>
+<p>The &quot;third party&quot; whose code students will read is increasingly an agent. This is where Krishnamurthi's detectors start.</p>
+</section>
+</foreignObject></svg></div>
+  <details class="notes refs">
+    <summary>1 reference</summary>
+    <ol class="refs-list"><li><a href="https://docs.google.com/document/d/e/2PACX-1vTJCxGsti7I_b7VKuAcTtDaR1YnobE8qW4Zy8EWi2u-5_F0vNdFwAG59EQZxFDJuOqjo0cpqQHQlf3Q/pub" target="_blank" rel="noopener">Advice to the New College Student in the AI Era</a>. Shriram Krishnamurthi. Published Google Doc, late summer 2026.</li></ol>
+  </details>
+</article>
+<article class="slide" id="slide-42" data-n="42" data-kind="main">
+  <header class="slide-head">
+    <span class="num">42</span>
+    <h2 class="slide-title">A Java record, for those who haven&#x27;t seen one</h2>
+    <button type="button" class="play-here" data-n="42" aria-label="Play from slide 42">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="42" data-marpit-scope-Bot6oIxs="" data-marpit-fragments="4" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="42" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="a-java-record-for-those-who-havent-seen-one">A Java record, for those who haven't seen one</h1>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-java"><span class="hljs-keyword">record</span> <span class="hljs-title class_">TimeOfDay</span><span class="hljs-params">(<span class="hljs-type">int</span> hours, <span class="hljs-type">int</span> minutes, <span class="hljs-type">int</span> seconds, <span class="hljs-type">boolean</span> pm)</span> {}
+</code></pre>
+<p>From that one line the compiler defines:</p>
+<ul>
+<li data-marpit-fragment="1">Four <code>private final</code> fields, so a <code>TimeOfDay</code> cannot change after it is created</li>
+<li data-marpit-fragment="2">A constructor taking the four values</li>
+<li data-marpit-fragment="3">An accessor for each field: <code>t.hours()</code>, <code>t.minutes()</code>, <code>t.seconds()</code>, <code>t.pm()</code></li>
+<li data-marpit-fragment="4"><code>equals</code> and <code>hashCode</code> that compare all four fields, and a readable <code>toString</code></li>
+</ul>
+<p>A possible first project: write</p>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-java"><span class="hljs-keyword">static</span> TimeOfDay <span class="hljs-title function_">fromSecondsAfterMidnight</span><span class="hljs-params">(<span class="hljs-type">int</span> s)</span>
+</code></pre>
+<p>No loops, no mutation, and it can be tested with <code>assertEquals</code> on whole values.</p>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-43" data-n="43" data-kind="main">
+  <header class="slide-head">
+    <span class="num">43</span>
+    <h2 class="slide-title">Lean toward immutable objects</h2>
+    <button type="button" class="play-here" data-n="43" aria-label="Play from slide 43">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="43" data-marpit-scope-PLjr4nCT="" data-marpit-fragments="7" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="43" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="lean-toward-immutable-objects">Lean toward immutable objects</h1>
+<p>In 131, the default way to define a type is an <strong>immutable record</strong>, whose parts are themselves immutable: primitives, strings, other records, unmodifiable lists.</p>
+<ul>
+<li data-marpit-fragment="1">A value that cannot change can be shared freely. No aliasing surprises, no defensive copies, no privacy leaks, and no memory diagram needed to explain it</li>
+<li data-marpit-fragment="2"><code>equals</code> and <code>hashCode</code> are safe, so values work as map keys and set elements from the start</li>
+<li data-marpit-fragment="3">Testing is comparing values</li>
+<li data-marpit-fragment="4">Reasoning is local: to know what a method did, read what it returned. That matters more when the code was written by an agent</li>
+</ul>
+<p>Mutation does not disappear. Lists, sets, maps, and arrays are <strong>working state</strong>, and that is where sharing is taught:</p>
+<ul>
+<li data-marpit-fragment="5">A method that changes the caller's list. Two names for one object. A collection holds references, not copies</li>
+<li data-marpit-fragment="6">Who has permission to change this object? Nothing in a method signature says</li>
+<li data-marpit-fragment="7">The choices: immutable objects, defensive copies, or hope and pray</li>
+</ul>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-44" data-n="44" data-kind="main">
+  <header class="slide-head">
+    <span class="num">44</span>
+    <h2 class="slide-title">Memory diagrams: a way to explain, not a skill to assess</h2>
+    <button type="button" class="play-here" data-n="44" aria-label="Play from slide 44">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="44" data-marpit-scope-ilzO05Ke="" data-marpit-fragments="7" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="44" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="memory-diagrams-a-way-to-explain-not-a-skill-to-assess">Memory diagrams: a way to explain, not a skill to assess</h1>
+<ul>
+<li data-marpit-fragment="1">Stack-and-heap drawings are <strong>11 to 40%</strong> of the points on some recent 131 exams. A typical one has 13 to 25 slots, of which <strong>2 to 4</strong> show the thing that matters: a mutable object reachable from more than one place</li>
+<li data-marpit-fragment="2">Rubrics pay per slot. On one 50-point question the aliasing arrow is worth 3 and an unrelated <code>int</code> array is worth 12</li>
+<li data-marpit-fragment="3">Aliasing does matter, and students do get it wrong, well past the first year</li>
+<li data-marpit-fragment="4">But no study shows that drawing full diagrams improves writing, debugging, or later courses</li>
+</ul>
+<p>Proposed:</p>
+<ul>
+<li data-marpit-fragment="5">In lecture, draw only the shared mutable object and the names that reach it. Locals and immutable objects need no diagram</li>
+<li data-marpit-fragment="6">Assess sharing directly: &quot;would this call change the caller's list?&quot;, or show code and ask <strong>which of these diagrams is right</strong></li>
+<li data-marpit-fragment="7">Let a debugger view draw the diagram, so it is a tool for understanding and not a drawing skill</li>
+</ul>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-45" data-n="45" data-kind="main">
+  <header class="slide-head">
+    <span class="num">45</span>
+    <h2 class="slide-title">Projects motivated by a problem, not by a feature</h2>
+    <button type="button" class="play-here" data-n="45" aria-label="Play from slide 45">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="45" data-marpit-scope-9klR7j50="" data-marpit-fragments="4" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="45" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="projects-motivated-by-a-problem-not-by-a-feature">Projects motivated by a problem, not by a feature</h1>
+<div class="cols">
+<div>
+<p>Today several assignments are named for the feature they exercise, and nearly all dictate every class and method.</p>
+<p>Proposed: a feature that carries a new concept is taught when a project needs it.</p>
+<ul>
+<li data-marpit-fragment="1"><strong>Rainfall problem</strong>, largest subsegment sum not including a zero, next permutation, Collatz conjecture, word wrap</li>
+<li data-marpit-fragment="2"><strong>Markov text generation:</strong> a map from the last <em>k</em> words to the words that can follow</li>
+<li data-marpit-fragment="3"><strong>Path through a maze:</strong> a set of explored locations; depth-first with recursion, then with a stack; breadth-first with a queue; shortest path with a priority queue</li>
+<li data-marpit-fragment="4"><strong>Expression evaluator</strong> (right)</li>
+</ul>
+</div>
+<div>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-java"><span class="hljs-keyword">sealed</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">Expr</span> {}
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Num</span><span class="hljs-params">(<span class="hljs-type">int</span> val)</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Expr</span> {}
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Add</span><span class="hljs-params">(Expr left, Expr right)</span>
+    <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Expr</span> {}
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">eval</span><span class="hljs-params">(Expr e)</span> {
+    <span class="hljs-keyword">return</span> <span class="hljs-keyword">switch</span> (e) {
+        <span class="hljs-keyword">case</span> <span class="hljs-title function_">Num</span><span class="hljs-params">(<span class="hljs-type">int</span> v)</span> -&gt; v;
+        <span class="hljs-keyword">case</span> <span class="hljs-title function_">Add</span><span class="hljs-params">(Expr l, Expr r)</span> -&gt;
+            eval(l) + eval(r);
+    };
+}
+</code></pre>
+<p>Immutable values, a closed set of cases, and recursion that follows the shape of the data.</p>
+</div>
+</div>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-46" data-n="46" data-kind="main">
+  <header class="slide-head">
+    <span class="num">46</span>
+    <h2 class="slide-title">Assessment in the revised 131</h2>
+    <button type="button" class="play-here" data-n="46" aria-label="Play from slide 46">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="46" data-marpit-scope-KSaxrBZ0="" data-marpit-fragments="9" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="46" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="assessment-in-the-revised-131">Assessment in the revised 131</h1>
+<ul>
+<li data-marpit-fragment="1">Proctored assessments on computers (PrairieLearn) <strong>every two to three weeks</strong>. Lightly graded practice in the weeks between</li>
+<li data-marpit-fragment="2">Students do the core assignments without AI writing any of their code</li>
+</ul>
+<p>Question types to develop, because current exams have almost none of them:</p>
+<ul>
+<li data-marpit-fragment="3">Choose test cases for a specification</li>
+<li data-marpit-fragment="4">Find the input on which this code fails</li>
+<li data-marpit-fragment="5">Find the case the specification does not mention</li>
+<li data-marpit-fragment="6">Choose a data representation for a stated need</li>
+<li data-marpit-fragment="7">Here is a class that stores what it is passed. Write the caller that corrupts it, then fix it two ways</li>
+<li data-marpit-fragment="8">A few classes and a failing test: find the fault</li>
+<li data-marpit-fragment="9">Which of these diagrams shows how mutable objects are shared?</li>
+</ul>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-47" data-n="47" data-kind="main">
+  <header class="slide-head">
+    <span class="num">47</span>
+    <h2 class="slide-title">Someone is already teaching much of this: UCSD CSE 11</h2>
+    <button type="button" class="play-here" data-n="47" aria-label="Play from slide 47">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="47" data-marpit-scope-Hq1yW6V7="" data-marpit-fragments="5" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="47" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="someone-is-already-teaching-much-of-this-ucsd-cse-11">Someone is already teaching much of this: UCSD CSE 11</h1>
+<p>Fall 2026, ten weeks, Java, from the public slides, notes, and worksheets:</p>
+<ul>
+<li data-marpit-fragment="1"><strong>Records first</strong>, methods in week 1, testing with <code>assertEquals</code> from week 2</li>
+<li data-marpit-fragment="2">Interfaces before class extension. Recursion only on tree-shaped data: &quot;If an iterative solution is obvious, then use it&quot;</li>
+<li data-marpit-fragment="3">Sets and maps in the first course. Worksheets that ask &quot;<code>HashSet</code> or <code>ArrayList</code>?&quot;</li>
+<li data-marpit-fragment="4">An exam question: <strong>write tests that catch four buggy implementations</strong></li>
+<li data-marpit-fragment="5">AI as an object of study: design a check, then analyze an AI's implementation of it. Disclosure of AI use, not a ban. Exams without AI</li>
+</ul>
+<p>Where it differs from this proposal: it keeps class extension, <code>equals(Object)</code>, <code>try</code>/<code>catch</code>, and formal memory diagrams, and its students mostly arrive with some programming experience.</p>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-48" data-n="48" data-kind="main">
+  <header class="slide-head">
+    <span class="num">48</span>
+    <h2 class="slide-title">What this means for 132</h2>
+    <button type="button" class="play-here" data-n="48" aria-label="Play from slide 48">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="48" data-marpit-scope-JhtXXL4q="" data-marpit-fragments="3" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="48" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="what-this-means-for-132">What this means for 132</h1>
+<p><strong>132 receives different students.</strong> They have used sets, maps, and records, and have chosen a representation. They have not written a copy constructor, a subclass, or a <code>catch</code>.</p>
+<ul>
+<li data-marpit-fragment="1">132 already has units on inheritance, exceptions, and memory maps, so most of what 131 hands over has a place to land</li>
+<li data-marpit-fragment="2">In the two recent 132 offerings I looked at, exams are <strong>46 to 87%</strong> hand-written code, and students are almost never asked to choose a data structure. Does 132 shift from implementing structures toward choosing and using them?</li>
+<li data-marpit-fragment="3">132 is the first course where AI help would be expected. For what, and what stays unaided?</li>
+</ul>
+</section>
+</foreignObject></svg></div>
+</article>
+<article class="slide" id="slide-49" data-n="49" data-kind="main">
+  <header class="slide-head">
+    <span class="num">49</span>
+    <h2 class="slide-title">Questions?</h2>
+    <button type="button" class="play-here" data-n="49" aria-label="Play from slide 49">Play from here</button>
+  </header>
+  <div class="frame"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="49" data-paginate="true" data-theme="default" data-style="section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+" lang="en-US" data-marpit-pagination="49" style="--paginate:true;--theme:default;--style:section { font-size: 26px; padding: 52px 64px; }
+section h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+section blockquote { margin: 0.4em 0; }
+section table { font-size: 0.9em; }
+;" data-marpit-pagination-total="49">
+<h1 id="questions">Questions?</h1>
+</section>
+</foreignObject></svg></div>
+</article>
+<div class="divider" id="references">
+  <h2>All references</h2>
+  <p>Every source cited on a slide, with the slide numbers. Each slide also lists its own references.</p>
+</div>
+<details class="notes allrefs" open>
+  <summary>32 references</summary>
+  <ol class="refs-list"><li><a href="https://arxiv.org/abs/2605.30208" target="_blank" rel="noopener">Automating Low-Risk Code Review at Meta: RADAR, Risk Calibration, and Review Efficiency</a>. Chris Adams, Arjun Singh Banga, Parveen Bansal, Souvik Bhattacharya, Payal Bhuptani, Rujin Cao, Pedro Canahuati, Nate Cook, Brian Ellis, Prabhakar Goyal, Gurinder Grewal, Tianyu He, Matt Labunka, Alex Manners, David Molnar, Ging Cee Ng, Vishal Parekh, Jiefu Pei, Frederic Sagnes, James Saindon, Will Shackleton, Sid Sidhu, Gursharan Singh, Karthik Chengayan Sridhar, Matt Steiner, Pratibha Udmalpet, Sean Xia, Stacey Yan, Audris Mockus, Peter Rigby, Nachiappan Nagappan (Meta). arXiv 2605.30208, May 2026 (v2 June 2026); industry preprint, no venue. <span class="muted">The 1/50 incident and 1/3 revert rates compare risk-model-selected low-risk diffs with all other diffs; the authors do not claim causality.</span> <span class="muted">Slide 14.</span></li><li><a href="https://www.adaptivecapacitylabs.com/2026/08/24/there-is-more-to-code-review-than-automatable-detection/" target="_blank" rel="noopener">There is more to code review than (automatable) detection</a>. John Allspaw. Blog post (Adaptive Capacity Labs), 24 Aug 2026. <span class="muted">A reply to Monperrus 2026.</span> <span class="muted">Slides 11, 13.</span></li><li><a href="https://aws.amazon.com/about-aws/whats-new/2023/05/cedar-open-source-language-access-control/" target="_blank" rel="noopener">Introducing Cedar, an open-source language for access control</a>. Amazon Web Services. AWS announcement, 10 May 2023. <span class="muted">Language site and playground: <a href="https://cedarpolicy.com/" target="_blank" rel="noopener">https://cedarpolicy.com/</a></span> <span class="muted">Slide 7.</span></li><li><a href="https://www.anthropic.com/institute/recursive-self-improvement" target="_blank" rel="noopener">When AI builds itself: Our progress toward recursive self-improvement, and its implications</a>. Anthropic (The Anthropic Institute); co-authored by Marina Favaro and Jack Clark. Anthropic Institute report, 4 June 2026. <span class="muted">The page is undated; 4 June 2026 is the date reported in press coverage.</span> <span class="muted">Slide 5.</span></li><li><a href="https://covid19-static.cdn-apple.com/applications/covid19/current/static/contact-tracing/pdf/ENPA_White_Paper.pdf" target="_blank" rel="noopener">Exposure Notification Privacy-preserving Analytics (ENPA) White Paper</a>. Apple and Google. White paper, April 2021. <span class="muted">Slide 22.</span></li><li><a href="https://doi.org/10.1109/ICSE.2013.6606617" target="_blank" rel="noopener">Expectations, Outcomes, and Challenges of Modern Code Review</a>. Alberto Bacchelli, Christian Bird. ICSE 2013 (35th International Conference on Software Engineering), pp. 712-721, May 2013. <span class="muted">Open PDF at <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/ICSE202013-codereview.pdf" target="_blank" rel="noopener">https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/ICSE202013-codereview.pdf</a></span> <span class="muted">Slide 11.</span></li><li><a href="https://thorstenball.com/talks/how-i-prompt/" target="_blank" rel="noopener">Think Harder: How I Prompt</a>. Thorsten Ball. Laracon US talk, 29 July 2026 (video with transcript). <span class="muted">Transcript from auto-generated captions.</span> <span class="muted">Slide 5.</span></li><li><a href="https://doi.org/10.1073/pnas.2422633122" target="_blank" rel="noopener">Generative AI without guardrails can harm learning: Evidence from high school mathematics</a>. Hamsa Bastani, Osbert Bastani, Alp Sungu, Haosen Ge, Özge Kabakcı, Rei Mariman. PNAS 122(26), e2422633122, June 2025. <span class="muted">The SSRN preprint (July 2024) was titled &quot;Generative AI Can Harm Learning&quot;.</span> <span class="muted">Slides 26, 29.</span></li><li><a href="https://doi.org/10.1145/2597073.2597082" target="_blank" rel="noopener">Modern Code Reviews in Open-Source Projects: Which Problems Do They Fix?</a> Moritz Beller, Alberto Bacchelli, Andy Zaidman, Elmar Juergens. MSR 2014 (11th Working Conference on Mining Software Repositories), pp. 202-211, May 2014. <span class="muted">Open PDF at <a href="http://sback.it/publications/msr2014.pdf" target="_blank" rel="noopener">http://sback.it/publications/msr2014.pdf</a></span> <span class="muted">Slide 11.</span></li><li><a href="https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/04/EBjork_RBjork_2011.pdf" target="_blank" rel="noopener">Making Things Hard on Yourself, But in a Good Way: Creating Desirable Difficulties to Enhance Learning</a>. Elizabeth L. Bjork, Robert A. Bjork. Book chapter in M. A. Gernsbacher, R. W. Pew, L. M. Hough, J. R. Pomerantz (eds.), Psychology and the Real World: Essays Illustrating Fundamental Contributions to Society, Worth Publishers, 2011, pp. 56-64. <span class="muted">Slide 28.</span></li><li><a href="https://x.com/MarcJBrooker/status/2101005954708021604" target="_blank" rel="noopener">&quot;There&#x27;s been a ton of talk about the role of humans in code review ... I believe that, long-term, humans have no role in routinely reviewing code.&quot; (9-post thread)</a>. Marc Brooker. Thread on X, 18 Sept 2026. <span class="muted">Slide 14.</span></li><li>AI in SE: The Era of Coding Agents. Satish Chandra (Meta). Keynote, REBASE 2026 at SPLASH/ISSTA, Oakland, 6 Oct 2026. <span class="muted">Slides not public; the open questions quoted on the slide are from &quot;Specs as the Source of Record: Open Problems&quot; (slide 42 as presented), as photographed by Bill Pugh and checked against the speaker&#x27;s deck.</span> <span class="muted">Slide 14.</span></li><li><a href="https://x.com/bcherny/status/2098217571153838124" target="_blank" rel="noopener">&quot;Every day, I get a lot of emails and messages like this one ...&quot; (thread sharing an emailed question, &quot;What to do about slop?&quot;, and his reply)</a>. Boris Cherny. Thread on X, 10 Sept 2026. <span class="muted">The thread&#x27;s first post shows the emailed question, from a developer with 12 years&#x27; experience; Cherny&#x27;s reply is the second post. Discussed by Simon Willison: <a href="https://simonwillison.net/2026/Sep/11/boris-cherny/" target="_blank" rel="noopener">https://simonwillison.net/2026/Sep/11/boris-cherny/</a></span> <span class="muted">Slide 9.</span></li><li><a href="https://doi.org/10.1109/ICSE.2015.131" target="_blank" rel="noopener">Code Reviews Do Not Find Bugs: How the Current Code Review Best Practice Slows Us Down</a>. Jacek Czerwonka, Michaela Greiler, Jack Tilford. ICSE 2015 (Software Engineering in Practice track), pp. 27-28, May 2015. <span class="muted">Slide 11.</span></li><li><a href="https://doi.org/10.1145/3724363.3729093" target="_blank" rel="noopener">Probing the Unknown: Exploring Student Interactions with Probeable Problems at Scale in Introductory Programming</a>. Paul Denny, Viraj Kumar, Stephen MacNeil, James Prather, Juho Leinonen. ITiCSE 2025, July 2025; arXiv 2504.11723, Apr 2025. <span class="muted">Open version at <a href="https://arxiv.org/abs/2504.11723" target="_blank" rel="noopener">https://arxiv.org/abs/2504.11723</a></span> <span class="muted">Slide 29.</span></li><li><a href="https://doi.org/10.1109/MS.2023.3242137" target="_blank" rel="noopener">Defining, Measuring, and Managing Technical Debt</a>. Ciera Jaspan, Collin Green. IEEE Software 40(3):15-19, May/June 2023. <span class="muted">Slide 11.</span></li><li><a href="https://doi.org/10.1145/3696630.3727251" target="_blank" rel="noopener">What Do Professional Software Developers Need To Know To Succeed in an Age of Artificial Intelligence?</a> Matthew Kam, Cody Miller, Miaoxin Wang, Abey Tidwell, Irene A. Lee, Joyce Malyn-Smith, Beatriz Perret, Vikram Tiwari, Joshua Kenitzer, Andrew Macvean, Erin Barrar. FSE Companion &#x27;25 (33rd ACM International Conference on the Foundations of Software Engineering), Trondheim, June 2025, pp. 947-958; arXiv 2506.00202, May 2025. <span class="muted">Open version with the full occupational profile: <a href="https://arxiv.org/abs/2506.00202" target="_blank" rel="noopener">https://arxiv.org/abs/2506.00202</a> (CC BY 4.0). The seventh author is &quot;Perret&quot; in the ACM record and &quot;Perez&quot; on arXiv.</span> <span class="muted">Slide 18.</span></li><li><a href="https://doi.org/10.1080/07370000802212669" target="_blank" rel="noopener">Productive Failure</a>. Manu Kapur. Cognition and Instruction 26(3):379-424, 2008. <span class="muted">Slide 28.</span></li><li><a href="https://docs.google.com/document/d/e/2PACX-1vTJCxGsti7I_b7VKuAcTtDaR1YnobE8qW4Zy8EWi2u-5_F0vNdFwAG59EQZxFDJuOqjo0cpqQHQlf3Q/pub" target="_blank" rel="noopener">Advice to the New College Student in the AI Era</a>. Shriram Krishnamurthi. Published Google Doc, late summer 2026. <span class="muted">Slides 20, 28, 41.</span></li><li><a href="https://doi.org/10.26300/y3f8-vh05" target="_blank" rel="noopener">The Effects of Course-Integrated AI Tutoring on Student Performance and Engagement: A Randomized University Trial</a>. Jing Liu, Tracy Sweet, Marty Haoyuan Chen, Jonathan Engelberg, Martyn Clark, Axel Persaud, Alia Lancaster, Jeffrey Hollingsworth, Jennifer King Rice, Megan Masters. Working paper, EdWorkingPaper 26-1598, Annenberg Institute at Brown University, Sept 2026. <span class="muted">Preprint, not peer reviewed. Landing page: <a href="https://edworkingpapers.com/ai26-1598" target="_blank" rel="noopener">https://edworkingpapers.com/ai26-1598</a></span> <span class="muted">Slide 27.</span></li><li><a href="https://doi.org/10.1109/TSE.2008.71" target="_blank" rel="noopener">What Types of Defects Are Really Discovered in Code Reviews?</a> Mika V. Mäntylä, Casper Lassenius. IEEE Transactions on Software Engineering 35(3):430-448, May/June 2009. <span class="muted">Slide 11.</span></li><li><a href="https://owasp.org/projects/secure-by-design-framework" target="_blank" rel="noopener">OWASP Secure by Design Framework</a>. OWASP Foundation. OWASP project page. <span class="muted">Slide 7.</span></li><li><a href="https://arxiv.org/abs/2607.09900" target="_blank" rel="noopener">AfterVibe: What Remains When the Conversation Ends</a>. Matteo Paltenghi, Satish Chandra (Meta). arXiv 2607.09900, July 2026; preprint, no venue. <span class="muted">72 internal tasks; specs evaluated by a blind agent rebuild graded by LLMs; no human reviewers in the study.</span> <span class="muted">Slides 14, 15.</span></li><li><a href="https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/cloud-next-2026-sundar-pichai/" target="_blank" rel="noopener">Sundar Pichai shares news from Google Cloud Next 2026</a>. Sundar Pichai. The Keyword (Google blog), 22 Apr 2026 (Google Cloud Next 2026 keynote remarks). <span class="muted">Slide 5.</span></li><li><a href="https://doi.org/10.1145/3632620.3671116" target="_blank" rel="noopener">The Widening Gap: The Benefits and Harms of Generative AI for Novice Programmers</a>. James Prather, Brent Reeves, Juho Leinonen, Stephen MacNeil, Arisoa S. Randrianasolo, Brett A. Becker, Bailey Kimmel, Jared Wright, Ben Briggs. ICER 2024 (ACM Conference on International Computing Education Research), Aug 2024. <span class="muted">Open version at <a href="https://arxiv.org/abs/2405.17739" target="_blank" rel="noopener">https://arxiv.org/abs/2405.17739</a></span> <span class="muted">Slide 29.</span></li><li><a href="https://doi.org/10.1145/3183519.3183525" target="_blank" rel="noopener">Modern Code Review: A Case Study at Google</a>. Caitlin Sadowski, Emma Söderberg, Luke Church, Michal Sipko, Alberto Bacchelli. ICSE-SEIP 2018 (40th International Conference on Software Engineering: Software Engineering in Practice), pp. 181-190, May 2018. <span class="muted">Source of both &quot;code must act as a teacher for future developers&quot; and &quot;maintaining norms&quot;. Open PDF: <a href="https://sback.it/publications/icse2018seip.pdf" target="_blank" rel="noopener">https://sback.it/publications/icse2018seip.pdf</a></span> <span class="muted">Slide 11.</span></li><li><a href="https://youtu.be/VTYx7Ex-0bA" target="_blank" rel="noopener">A fireside chat on the evolution of the developer craft</a>. Richard Seroter (moderator), Ciera Jaspan, Aja Hammerly, Addy Osmani. Google I/O 2026 fireside chat, Professional Development track, Mountain View, 19-20 May 2026 (video uploaded 21 May 2026). <span class="muted">The quoted remarks are at 1:59 and 37:50. Session page: <a href="https://io.google/2026/explore/workshop-5" target="_blank" rel="noopener">https://io.google/2026/explore/workshop-5</a></span> <span class="muted">Slide 17.</span></li><li><a href="https://doi.org/10.1109/MS.2025.3646316" target="_blank" rel="noopener">AI Tools Make Design Skills More Important than Ever</a>. Mary Shaw, Michael Hilton, George Fairbanks. IEEE Software 43(2), Mar-Apr 2026 (The Pragmatic Designer column). <span class="muted">Open copy on Fairbanks&#x27;s site: <a href="https://georgefairbanks.com/ieee-software-v43-n2-mar-apr-2026-ai-tools" target="_blank" rel="noopener">https://georgefairbanks.com/ieee-software-v43-n2-mar-apr-2026-ai-tools</a></span> <span class="muted">Slide 23.</span></li><li><a href="https://www.anthropic.com/research/AI-assistance-coding-skills" target="_blank" rel="noopener">How AI assistance impacts the formation of coding skills</a>. Judy Hanwen Shen, Alex Tamkin (Anthropic). Anthropic research post, 29 Jan 2026; paper &quot;How AI Impacts Skill Formation&quot;, arXiv 2601.20245, Jan 2026. <span class="muted">Paper: <a href="https://arxiv.org/abs/2601.20245" target="_blank" rel="noopener">https://arxiv.org/abs/2601.20245</a></span> <span class="muted">Slide 26.</span></li><li><a href="https://doi.org/10.3102/00346543211019105" target="_blank" rel="noopener">When Problem Solving Followed by Instruction Works: Evidence for Productive Failure</a>. Tanmay Sinha, Manu Kapur. Review of Educational Research 91(5), 2021. <span class="muted">A meta-analysis of 53 studies (166 comparisons).</span> <span class="muted">Slide 28.</span></li><li><a href="https://arxiv.org/abs/2603.22106" target="_blank" rel="noopener">From Technical Debt to Cognitive and Intent Debt: Rethinking Software Health in the Age of AI</a>. Margaret-Anne Storey. arXiv 2603.22106, Mar 2026 (v4, 6 Apr 2026). <span class="muted">Also published in ACM Queue 24(2), 2026, <a href="https://doi.org/10.1145/3807966" target="_blank" rel="noopener">https://doi.org/10.1145/3807966</a></span> <span class="muted">Slides 12, 15, 23.</span></li><li><a href="https://www.heavybit.com/library/podcasts/high-leverage/ep-9-the-ai-coding-paradigm-shift-with-simon-willison" target="_blank" rel="noopener">Ep. #9, The AI Coding Paradigm Shift with Simon Willison</a>. Simon Willison (guest), Joseph Ruscio (host). High Leverage podcast (Heavybit), 5 May 2026. <span class="muted">The line is at about 12:00 of the episode; Willison&#x27;s own write-up, 6 May 2026: <a href="https://simonwillison.net/2026/May/6/vibe-coding-and-agentic-engineering/" target="_blank" rel="noopener">https://simonwillison.net/2026/May/6/vibe-coding-and-agentic-engineering/</a></span> <span class="muted">Slide 9.</span></li></ol>
+</details>
+</div>
+
+<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Slide show" hidden>
+  <div class="player-stage" id="player-stage">
+    <div class="player-slide" id="player-slide"></div>
+    <button type="button" class="tap prev" id="tap-prev" aria-label="Previous slide"></button>
+    <button type="button" class="tap next" id="tap-next" aria-label="Next slide"></button>
+  </div>
+  <div class="player-notes" id="player-notes" hidden></div>
+  <div class="player-bar">
+    <button type="button" id="p-prev" aria-label="Previous slide">&larr; Prev</button>
+    <button type="button" id="p-next" aria-label="Next slide">Next &rarr;</button>
+    <span class="player-count" id="p-count" aria-live="polite"></span>
+    <span class="player-title" id="p-title"></span>
+    <span class="player-keys">&larr; &rarr; or space &middot; F full screen &middot; Esc exit</span>
+    
+    <button type="button" id="p-full">Full screen</button>
+    <button type="button" id="p-exit">Exit</button>
+  </div>
+</div>
+<script>
+(function () {
+  var details = document.querySelectorAll('details.notes');
+  document.getElementById('expand-all').addEventListener('click', function () { details.forEach(function (d) { d.open = true; }); });
+  document.getElementById('collapse-all').addEventListener('click', function () { details.forEach(function (d) { d.open = false; }); });
+
+  var slides = Array.prototype.slice.call(document.querySelectorAll('article.slide'));
+  var player = document.getElementById('player');
+  var stage = document.getElementById('player-slide');
+  var notesEl = document.getElementById('player-notes');
+  var countEl = document.getElementById('p-count');
+  var titleEl = document.getElementById('p-title');
+  var notesBtn = document.getElementById('p-notes');
+  var mainCount = slides.filter(function (s) { return s.dataset.kind === 'main'; }).length;
+  var cur = 0, showNotes = false, opener = null;
+
+  function fitNotes() {
+    var h = showNotes ? notesEl.offsetHeight : 0;
+    player.style.setProperty('--notes-h', h + 'px');
+  }
+  function render() {
+    var s = slides[cur];
+    var svg = s.querySelector('svg[data-marpit-svg]').cloneNode(true);
+    stage.replaceChildren(svg);
+    var n = s.dataset.n;
+    countEl.textContent = (s.dataset.kind === 'main' ? n + ' / ' + mainCount : 'backup ' + n);
+    titleEl.textContent = s.querySelector('.slide-title').textContent;
+    var nb = s.querySelector('.notes-body');
+    notesEl.innerHTML = nb ? nb.innerHTML : '';
+    notesEl.hidden = !showNotes;
+    notesEl.scrollTop = 0;
+    fitNotes();
+  }
+  function go(i) { cur = Math.max(0, Math.min(slides.length - 1, i)); render(); }
+  function open(i) {
+    opener = document.activeElement;
+    player.hidden = false;
+    document.body.classList.add('playing');
+    go(i);
+    document.getElementById('p-next').focus();
+  }
+  function close() {
+    if (document.fullscreenElement && document.exitFullscreen) { try { document.exitFullscreen(); } catch (e) {} }
+    player.hidden = true;
+    document.body.classList.remove('playing');
+    var s = slides[cur];
+    if (s && s.scrollIntoView) { s.scrollIntoView({ block: 'start' }); }
+    if (opener && opener.focus) { opener.focus(); }
+  }
+  function toggleNotes() {
+    showNotes = !showNotes;
+    if (notesBtn) { notesBtn.setAttribute('aria-pressed', showNotes ? 'true' : 'false'); }
+    notesEl.hidden = !showNotes;
+    fitNotes();
+  }
+  function toggleFull() {
+    try {
+      if (document.fullscreenElement) { document.exitFullscreen(); }
+      else if (player.requestFullscreen) { var p = player.requestFullscreen(); if (p && p.catch) { p.catch(function () {}); } }
+    } catch (e) {}
+  }
+
+  document.getElementById('play').addEventListener('click', function () { open(0); });
+  document.querySelectorAll('.play-here').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var n = b.dataset.n;
+      var i = slides.findIndex(function (s) { return s.dataset.n === n; });
+      open(i < 0 ? 0 : i);
+    });
+  });
+  document.getElementById('p-prev').addEventListener('click', function () { go(cur - 1); });
+  document.getElementById('p-next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('tap-prev').addEventListener('click', function () { go(cur - 1); });
+  document.getElementById('tap-next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('p-exit').addEventListener('click', close);
+  if (notesBtn) { notesBtn.addEventListener('click', toggleNotes); }
+  document.getElementById('p-full').addEventListener('click', toggleFull);
+  window.addEventListener('resize', function () { if (!player.hidden) { fitNotes(); } });
+
+  document.addEventListener('keydown', function (e) {
+    if (player.hidden) { return; }
+    if (e.altKey || e.ctrlKey || e.metaKey) { return; }
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Spacebar' || k === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); go(cur + 1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); go(cur - 1); }
+    else if (k === 'Home') { e.preventDefault(); go(0); }
+    else if (k === 'End') { e.preventDefault(); go(mainCount - 1); }
+    else if ((k === 'n' || k === 'N') && notesBtn) { e.preventDefault(); toggleNotes(); }
+    else if (k === 'f' || k === 'F') { e.preventDefault(); toggleFull(); }
+    else if (k === 'Escape') { e.preventDefault(); close(); }
+  });
+
+  // swipe
+  var x0 = null;
+  player.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  player.addEventListener('touchend', function (e) {
+    if (x0 === null) { return; }
+    var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) { go(cur + (dx < 0 ? 1 : -1)); }
+  }, { passive: true });
+})();
+</script>
